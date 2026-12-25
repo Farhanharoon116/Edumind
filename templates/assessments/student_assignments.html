@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}My Assignments — EduMind AI{% endblock %}
+{% block content %}
+<h1 class="h4 fw-bold mb-3">My Assignments</h1>
+<div class="row g-3">
+  {% for item in items %}
+    <div class="col-md-6">
+      <div class="card em-card p-3 h-100">
+        <div class="d-flex justify-content-between">
+          <span class="badge bg-primary-subtle text-primary">{{ item.assignment.subject.code }}</span>
+          <span class="small text-muted">Due: {{ item.assignment.due_date }}</span>
+        </div>
+        <h2 class="h6 fw-bold mt-2 mb-1">{{ item.assignment.title }}</h2>
+        <p class="small text-muted">{{ item.assignment.description }}</p>
+        {% if item.submission %}
+          <div class="alert alert-success py-2 small mb-2">
+            Submitted on {{ item.submission.submitted_at|date:"M d, Y" }}
+            {% if item.submission.score is not None %} · Score: <strong>{{ item.submission.score }}/{{ item.assignment.max_score }}</strong>{% endif %}
+            {% if item.submission.feedback %}<div class="mt-1">Feedback: {{ item.submission.feedback }}</div>{% endif %}
+          </div>
+        {% endif %}
+        <form method="post" class="mt-auto">
+          {% csrf_token %}
+          <input type="hidden" name="assignment_id" value="{{ item.assignment.id }}">
+          <textarea name="submission_text" rows="2" class="form-control form-control-sm mb-2" placeholder="Paste your answer or submission link..." required>{{ item.submission.submission_text|default:"" }}</textarea>
+          <button type="submit" class="btn btn-sm btn-indigo">{% if item.submission %}Update Submission{% else %}Submit{% endif %}</button>
+        </form>
+      </div>
+    </div>
+  {% empty %}
+    <div class="col-12"><div class="card em-card p-4 text-center text-muted">No assignments available for your enrolled subjects yet.</div></div>
+  {% endfor %}
+</div>
+{% endblock %}

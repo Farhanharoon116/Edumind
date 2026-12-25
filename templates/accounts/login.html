@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Login — EduMind AI{% endblock %}
+{% block content %}
+<div class="row justify-content-center py-4">
+  <div class="col-md-5">
+    <div class="card em-card p-4">
+      <h2 class="h4 fw-bold mb-1">Welcome Back</h2>
+      <p class="text-muted small mb-4">Sign in to access your EduMind AI dashboard.</p>
+      <form method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger py-2 small">{{ form.non_field_errors|join:" " }}</div>
+        {% endif %}
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Username</label>
+          {{ form.username }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Password</label>
+          {{ form.password }}
+        </div>
+        <button type="submit" class="btn btn-indigo w-100 py-2">Sign In</button>
+      </form>
+      <div class="text-center small text-muted mt-3">
+        New here?
+        <a href="{% url 'accounts:register_student' %}">Register as Student</a> ·
+        <a href="{% url 'accounts:register_teacher' %}">Register as Teacher</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

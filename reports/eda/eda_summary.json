@@ -1,0 +1,44 @@
+{
+  "dataset": "UCI Student Performance (student-mat.csv)",
+  "source_url": "https://archive.ics.uci.edu/dataset/320/student+performance",
+  "rows": 395,
+  "columns": 33,
+  "numerical_count": 16,
+  "categorical_count": 17,
+  "missing_values": 0,
+  "duplicate_rows": 0,
+  "g3_mean": 10.42,
+  "g3_median": 11.0,
+  "g3_std": 4.58,
+  "g3_min": 0,
+  "g3_max": 20,
+  "pass_rate_pct": 67.09,
+  "at_risk_rate_pct": 32.91,
+  "zero_g3_count": 38,
+  "top_positive_corr_with_g3": {
+    "G2": 0.905,
+    "G1": 0.801,
+    "Medu": 0.217,
+    "Fedu": 0.152,
+    "studytime": 0.098
+  },
+  "top_negative_corr_with_g3": {
+    "health": -0.061,
+    "traveltime": -0.117,
+    "goout": -0.133,
+    "age": -0.162,
+    "failures": -0.36
+  },
+  "ml_features_with_history": 45,
+  "ml_features_no_grades": 43,
+  "charts": [
+    "01_g3_distribution.png",
+    "02_studytime_vs_g3.png",
+    "03_absences_vs_g3.png",
+    "04_previous_grades_vs_g3.png",
+    "05_performance_by_gender.png",
+    "06_performance_by_parent_education.png",
+    "07_correlation_heatmap.png",
+    "08_numerical_boxplots.png"
+  ]
+}

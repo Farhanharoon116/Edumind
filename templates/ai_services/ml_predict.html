@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}ML Performance Predictor — EduMind AI{% endblock %}
+{% block content %}
+<h1 class="h3 fw-bold mb-1">ML Student Performance Predictor</h1>
+<p class="small text-muted mb-4">Uses saved scikit-learn pipelines (<code>Random Forest Regressor</code> + <code>Logistic Regression</code>) for expected final grade and 3-class risk classification.</p>
+
+{% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card em-card p-4">
+      <h2 class="h6 fw-bold mb-3">Student Inputs (0–20 Grade Scale)</h2>
+      <form method="post">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-6">
+            <label class="form-label small fw-semibold">G1 (Period 1)</label>
+            <input type="number" step="0.5" min="0" max="20" name="G1" value="{{ defaults.G1 }}" class="form-control" required>
+          </div>
+          <div class="col-6">
+            <label class="form-label small fw-semibold">G2 (Period 2)</label>
+            <input type="number" step="0.5" min="0" max="20" name="G2" value="{{ defaults.G2 }}" class="form-control" required>
+          </div>
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Absences (0–93)</label>
+            <input type="number" min="0" max="93" name="absences" value="{{ defaults.absences }}" class="form-control" required>
+          </div>
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Study Time (1–4)</label>
+            <select name="studytime" class="form-select">
+              <option value="1" {% if defaults.studytime == 1 %}selected{% endif %}>1 (&lt;2 hrs/wk)</option>
+              <option value="2" {% if defaults.studytime == 2 %}selected{% endif %}>2 (2–5 hrs/wk)</option>
+              <option value="3" {% if defaults.studytime == 3 %}selected{% endif %}>3 (5–10 hrs/wk)</option>
+              <option value="4" {% if defaults.studytime == 4 %}selected{% endif %}>4 (&gt;10 hrs/wk)</option>
+            </select>
+          </div>
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Past Failures (0–3)</label>
+            <input type="number" min="0" max="3" name="failures" value="{{ defaults.failures }}" class="form-control" required>
+          </div>
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Age (15–22)</label>
+            <input type="number" min="15" max="22" name="age" value="{{ defaults.age }}" class="form-control" required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-indigo w-100 mt-4">Run ML Prediction</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    {% if reg_result and cls_result %}
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <div class="card em-card p-4 text-center h-100">
+            <div class="em-kpi-label">Predicted Final Grade (G3)</div>
+            <div class="display-4 fw-bold text-primary my-2">{{ reg_result.predicted_score }}<span class="fs-5 text-muted">/20</span></div>
+            <div class="small text-muted">{{ reg_result.model_name }}</div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card em-card p-4 text-center h-100">
+            <div class="em-kpi-label">Predicted Category</div>
+            <div class="h3 fw-bold my-3 {% if cls_result.is_at_risk %}text-danger{% else %}text-success{% endif %}">{{ cls_result.predicted_class }}</div>
+            <div class="small text-muted">Low-Perf Prob: <strong>{{ cls_result.low_performance_probability }}</strong> · {{ cls_result.model_name }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="card em-card p-3 small text-muted">{{ reg_result.note }}</div>
+    {% else %}
+      <div class="card em-card p-4 text-muted">Submit student metrics to see predicted final grade (regression) and performance class (classification).</div>
+    {% endif %}
+
+    {% if metrics.ok %}
+      <div class="card em-card p-3 mt-3 small">
+        <strong>Verified Model Metrics (Test Set):</strong>
+        Regression: <code>{{ metrics.regression.selected_model }}</code> ·
+        Classification: <code>{{ metrics.classification.selected_model }}</code>
+        (Low-Performance Recall prioritized)
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,382 @@
+{
+  "dataset": "UCI Student Performance (student-mat.csv)",
+  "total_samples": 395,
+  "train_samples": 316,
+  "test_samples": 79,
+  "random_state": 42,
+  "target": "G3",
+  "classification_thresholds": {
+    "Low Performance": "G3 < 10",
+    "Average Performance": "10 <= G3 <= 13",
+    "High Performance": "G3 >= 14"
+  },
+  "regression": {
+    "selected_model": "Random Forest Regressor",
+    "selection_criterion": "Lowest RMSE on held-out 20% test set",
+    "artifact": "regression_pipeline.joblib",
+    "results": [
+      {
+        "model": "Linear Regression",
+        "MAE": 1.6467,
+        "MSE": 5.6566,
+        "RMSE": 2.3784,
+        "R2": 0.7241,
+        "CV_R2_mean": 0.8263
+      },
+      {
+        "model": "Decision Tree Regressor",
+        "MAE": 1.4622,
+        "MSE": 7.0367,
+        "RMSE": 2.6527,
+        "R2": 0.6568,
+        "CV_R2_mean": 0.8208
+      },
+      {
+        "model": "Random Forest Regressor",
+        "MAE": 1.1919,
+        "MSE": 4.0283,
+        "RMSE": 2.0071,
+        "R2": 0.8035,
+        "CV_R2_mean": 0.9015
+      }
+    ]
+  },
+  "classification": {
+    "selected_model": "Logistic Regression",
+    "selection_criterion": "Highest Low-Performance Recall, tie-broken by Macro F1",
+    "artifact": "classification_pipeline.joblib",
+    "class_order": [
+      "Low Performance",
+      "Average Performance",
+      "High Performance"
+    ],
+    "results": [
+      {
+        "model": "Decision Tree Classifier",
+        "Accuracy": 0.8228,
+        "Precision_macro": 0.827,
+        "Recall_macro": 0.8319,
+        "F1_macro": 0.8283,
+        "Low_Perf_Recall": 0.8077,
+        "Low_Perf_F1": 0.84
+      },
+      {
+        "model": "Random Forest Classifier",
+        "Accuracy": 0.8481,
+        "Precision_macro": 0.8548,
+        "Recall_macro": 0.8548,
+        "F1_macro": 0.8548,
+        "Low_Perf_Recall": 0.8462,
+        "Low_Perf_F1": 0.8462
+      },
+      {
+        "model": "Logistic Regression",
+        "Accuracy": 0.8481,
+        "Precision_macro": 0.8459,
+        "Recall_macro": 0.8537,
+        "F1_macro": 0.8481,
+        "Low_Perf_Recall": 0.9231,
+        "Low_Perf_F1": 0.9412
+      }
+    ],
+    "selected_model_report": {
+      "Low Performance": {
+        "precision": 0.96,
+        "recall": 0.9230769230769231,
+        "f1-score": 0.9411764705882353,
+        "support": 26.0
+      },
+      "Average Performance": {
+        "precision": 0.8387096774193549,
+        "recall": 0.7878787878787878,
+        "f1-score": 0.8125,
+        "support": 33.0
+      },
+      "High Performance": {
+        "precision": 0.7391304347826086,
+        "recall": 0.85,
+        "f1-score": 0.7906976744186046,
+        "support": 20.0
+      },
+      "accuracy": 0.8481012658227848,
+      "macro avg": {
+        "precision": 0.8459467040673211,
+        "recall": 0.8536519036519037,
+        "f1-score": 0.8481247150022799,
+        "support": 79.0
+      },
+      "weighted avg": {
+        "precision": 0.8534180765884922,
+        "recall": 0.8481012658227848,
+        "f1-score": 0.8493296420717241,
+        "support": 79.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        24,
+        2,
+        0
+      ],
+      [
+        1,
+        26,
+        6
+      ],
+      [
+        0,
+        3,
+        17
+      ]
+    ]
+  },
+  "feature_columns": [
+    "school",
+    "sex",
+    "age",
+    "address",
+    "famsize",
+    "Pstatus",
+    "Medu",
+    "Fedu",
+    "Mjob",
+    "Fjob",
+    "reason",
+    "guardian",
+    "traveltime",
+    "studytime",
+    "failures",
+    "schoolsup",
+    "famsup",
+    "paid",
+    "activities",
+    "nursery",
+    "higher",
+    "internet",
+    "romantic",
+    "famrel",
+    "freetime",
+    "goout",
+    "Dalc",
+    "Walc",
+    "health",
+    "absences",
+    "G1",
+    "G2"
+  ],
+  "feature_schema": {
+    "numerical": {
+      "age": {
+        "min": 15.0,
+        "max": 22.0,
+        "default": 17.0
+      },
+      "Medu": {
+        "min": 0.0,
+        "max": 4.0,
+        "default": 3.0
+      },
+      "Fedu": {
+        "min": 0.0,
+        "max": 4.0,
+        "default": 2.0
+      },
+      "traveltime": {
+        "min": 1.0,
+        "max": 4.0,
+        "default": 1.0
+      },
+      "studytime": {
+        "min": 1.0,
+        "max": 4.0,
+        "default": 2.0
+      },
+      "failures": {
+        "min": 0.0,
+        "max": 3.0,
+        "default": 0.0
+      },
+      "famrel": {
+        "min": 1.0,
+        "max": 5.0,
+        "default": 4.0
+      },
+      "freetime": {
+        "min": 1.0,
+        "max": 5.0,
+        "default": 3.0
+      },
+      "goout": {
+        "min": 1.0,
+        "max": 5.0,
+        "default": 3.0
+      },
+      "Dalc": {
+        "min": 1.0,
+        "max": 5.0,
+        "default": 1.0
+      },
+      "Walc": {
+        "min": 1.0,
+        "max": 5.0,
+        "default": 2.0
+      },
+      "health": {
+        "min": 1.0,
+        "max": 5.0,
+        "default": 4.0
+      },
+      "absences": {
+        "min": 0.0,
+        "max": 75.0,
+        "default": 4.0
+      },
+      "G1": {
+        "min": 3.0,
+        "max": 19.0,
+        "default": 11.0
+      },
+      "G2": {
+        "min": 0.0,
+        "max": 19.0,
+        "default": 11.0
+      }
+    },
+    "categorical": {
+      "school": {
+        "allowed": [
+          "GP",
+          "MS"
+        ],
+        "default": "GP"
+      },
+      "sex": {
+        "allowed": [
+          "F",
+          "M"
+        ],
+        "default": "F"
+      },
+      "address": {
+        "allowed": [
+          "R",
+          "U"
+        ],
+        "default": "U"
+      },
+      "famsize": {
+        "allowed": [
+          "GT3",
+          "LE3"
+        ],
+        "default": "GT3"
+      },
+      "Pstatus": {
+        "allowed": [
+          "A",
+          "T"
+        ],
+        "default": "T"
+      },
+      "Mjob": {
+        "allowed": [
+          "at_home",
+          "health",
+          "other",
+          "services",
+          "teacher"
+        ],
+        "default": "other"
+      },
+      "Fjob": {
+        "allowed": [
+          "at_home",
+          "health",
+          "other",
+          "services",
+          "teacher"
+        ],
+        "default": "other"
+      },
+      "reason": {
+        "allowed": [
+          "course",
+          "home",
+          "other",
+          "reputation"
+        ],
+        "default": "course"
+      },
+      "guardian": {
+        "allowed": [
+          "father",
+          "mother",
+          "other"
+        ],
+        "default": "mother"
+      },
+      "schoolsup": {
+        "allowed": [
+          "no",
+          "yes"
+        ],
+        "default": "no"
+      },
+      "famsup": {
+        "allowed": [
+          "no",
+          "yes"
+        ],
+        "default": "yes"
+      },
+      "paid": {
+        "allowed": [
+          "no",
+          "yes"
+        ],
+        "default": "no"
+      },
+      "activities": {
+        "allowed": [
+          "no",
+          "yes"
+        ],
+        "default": "yes"
+      },
+      "nursery": {
+        "allowed": [
+          "no",
+          "yes"
+        ],
+        "default": "yes"
+      },
+      "higher": {
+        "allowed": [
+          "no",
+          "yes"
+        ],
+        "default": "yes"
+      },
+      "internet": {
+        "allowed": [
+          "no",
+          "yes"
+        ],
+        "default": "yes"
+      },
+      "romantic": {
+        "allowed": [
+          "no",
+          "yes"
+        ],
+        "default": "no"
+      }
+    }
+  },
+  "charts": [
+    "01_regression_comparison.png",
+    "02_regression_actual_vs_predicted.png",
+    "03_classification_comparison.png",
+    "04_classification_confusion_matrix.png"
+  ]
+}

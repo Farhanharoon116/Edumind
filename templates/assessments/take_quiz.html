@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ quiz.title }} — EduMind AI{% endblock %}
+{% block content %}
+<div class="col-lg-8 mx-auto card em-card p-4">
+  <h1 class="h4 fw-bold mb-1">{{ quiz.title }}</h1>
+  <div class="small text-muted mb-4">{{ quiz.subject.code }} — {{ quiz.subject.title }}</div>
+  <form method="post">
+    {% csrf_token %}
+    {% for q in questions %}
+      <div class="mb-4 pb-3 border-bottom">
+        <div class="fw-semibold mb-2">{{ forloop.counter }}. {{ q.prompt }}</div>
+        {% for opt in q.options %}
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="q_{{ q.id }}" id="q_{{ q.id }}_{{ forloop.counter0 }}" value="{{ forloop.counter0 }}" required>
+            <label class="form-check-label" for="q_{{ q.id }}_{{ forloop.counter0 }}">{{ opt }}</label>
+          </div>
+        {% endfor %}
+      </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-indigo px-4">Submit Quiz</button>
+  </form>
+</div>
+{% endblock %}

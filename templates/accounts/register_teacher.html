@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Teacher Registration — EduMind AI{% endblock %}
+{% block content %}
+<div class="row justify-content-center py-3">
+  <div class="col-md-7">
+    <div class="card em-card p-4">
+      <h2 class="h4 fw-bold mb-1">Teacher Registration</h2>
+      <p class="text-muted small mb-3">Create an instructor account to manage subjects, records, and student monitoring.</p>
+      <form method="post">
+        {% csrf_token %}
+        <div class="row g-3">
+          {% for field in form %}
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">{{ field.label }}</label>
+              {{ field }}
+              {% if field.errors %}<div class="text-danger small">{{ field.errors|join:", " }}</div>{% endif %}
+            </div>
+          {% endfor %}
+        </div>
+        <button type="submit" class="btn btn-indigo mt-4 px-4">Create Teacher Account</button>
+        <a href="{% url 'accounts:login' %}" class="btn btn-link mt-4">Already have an account?</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

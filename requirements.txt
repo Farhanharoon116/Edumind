@@ -1,0 +1,26 @@
+# Web Framework
+Django>=5.1,<5.3
+python-dotenv>=1.0,<2.0
+
+# Data Analysis & EDA (NumPy 1.x compatible with TF 2.16)
+numpy>=1.26,<2.0
+pandas>=2.2,<2.3
+matplotlib>=3.9,<3.10
+seaborn>=0.13,<0.14
+
+# Machine Learning
+scikit-learn>=1.5,<1.8
+joblib>=1.4,<2.0
+
+# Deep Learning
+tensorflow>=2.16,<2.17
+keras>=3.3,<3.8
+pillow>=10.0
+
+# Generative AI & Agentic AI (Groq API + strict JSON validation)
+groq>=0.15,<2.0
+pydantic>=2.0,<3.0
+
+# Notebooks
+jupyter>=1.0
+nbconvert>=7.0

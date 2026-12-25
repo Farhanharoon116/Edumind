@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Quiz Result — EduMind AI{% endblock %}
+{% block content %}
+<div class="col-lg-8 mx-auto card em-card p-4 text-center">
+  <h1 class="h4 fw-bold mb-2">Quiz Completed!</h1>
+  <div class="display-4 fw-bold text-primary my-2">{{ attempt.score_pct }}%</div>
+  <p class="text-muted mb-4">You answered <strong>{{ correct }}</strong> out of <strong>{{ questions|length }}</strong> questions correctly on <em>{{ quiz.title }}</em>.</p>
+  <div>
+    <a href="{% url 'assessments:quiz_list' %}" class="btn btn-indigo">Back to Quizzes</a>
+    <a href="{% url 'students:dashboard' %}" class="btn btn-outline-secondary">Dashboard</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Academic Records — EduMind AI{% endblock %}
+{% block content %}
+<h1 class="h4 fw-bold mb-3">Academic Records Management</h1>
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card em-card p-3">
+      <h2 class="h6 fw-bold mb-3">Add / Update Record (0–20 Scale)</h2>
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<div class="text-danger small">{{ field.errors|join:", " }}</div>{% endif %}
+          </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-indigo w-100 mt-2">Save Record</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card em-card p-3">
+      <h2 class="h6 fw-bold mb-3">Existing Records</h2>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle small mb-0">
+          <thead class="table-light"><tr><th>Student</th><th>Subject</th><th>Term</th><th>G1</th><th>G2</th><th>G3</th><th>Grade</th><th></th></tr></thead>
+          <tbody>
+            {% for r in records %}
+              <tr>
+                <td>{{ r.student.full_name }}</td>
+                <td>{{ r.subject.code }}</td>
+                <td>{{ r.term }}</td>
+                <td>{{ r.g1_score }}</td>
+                <td>{{ r.g2_score }}</td>
+                <td>{{ r.g3_score|default:"—" }}</td>
+                <td><span class="badge bg-primary">{{ r.letter_grade }}</span></td>
+                <td><a href="{% url 'academics:edit_record' r.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="8" class="text-muted text-center py-3">No records yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

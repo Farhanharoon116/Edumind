@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard — EduMind AI{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Welcome, {{ student.full_name }}</h1>
+    <div class="text-muted small">{{ student.program }} · Roll No: <strong>{{ student.roll_number }}</strong> · Semester {{ student.semester }}</div>
+  </div>
+  <div class="d-flex gap-2 mt-2 mt-md-0">
+    <a href="{% url 'ai_services:ml_predict' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-cpu me-1"></i>Predict Score</a>
+    <a href="{% url 'ai_services:agent_chat' %}" class="btn btn-indigo btn-sm"><i class="bi bi-robot me-1"></i>Ask AI Agent</a>
+  </div>
+</div>
+
+<!-- KPI Row -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">
+    <div class="card em-card p-3 h-100">
+      <div class="em-kpi-label">Average Score</div>
+      <div class="em-kpi-value">{{ metrics.avg_score_20 }}<span class="fs-6 text-muted">/20</span></div>
+      <div class="small text-muted">{{ metrics.subjects_count }} subject(s)</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="card em-card p-3 h-100">
+      <div class="em-kpi-label">Attendance</div>
+      <div class="em-kpi-value">{% if metrics.attendance_pct is not None %}{{ metrics.attendance_pct }}%{% else %}—{% endif %}</div>
+      <div class="small text-muted">{{ metrics.absences }} absence(s)</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="card em-card p-3 h-100">
+      <div class="em-kpi-label">Assignments Avg</div>
+      <div class="em-kpi-value">{% if metrics.assignment_avg_pct is not None %}{{ metrics.assignment_avg_pct }}%{% else %}—{% endif %}</div>
+      <div class="small text-muted">Quiz Avg: {% if metrics.quiz_avg_pct is not None %}{{ metrics.quiz_avg_pct }}%{% else %}—{% endif %}</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="card em-card p-3 h-100">
+      <div class="em-kpi-label">ML Predicted G3</div>
+      {% if live_prediction and live_prediction.regression.ok %}
+        <div class="em-kpi-value text-primary">{{ live_prediction.regression.predicted_score }}<span class="fs-6 text-muted">/20</span></div>
+        <div class="small">
+          {% if live_prediction.classification.is_at_risk %}
+            <span class="badge bg-danger">At Risk</span>
+          {% else %}
+            <span class="badge bg-success">{{ live_prediction.classification.predicted_class }}</span>
+          {% endif %}
+        </div>
+      {% else %}
+        <div class="em-kpi-value text-muted">—</div>
+        <div class="small text-muted">Add records to predict</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Chart + Subject Grades -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-5">
+    <div class="card em-card p-3 h-100">
+      <h2 class="h6 fw-bold mb-3">Subject-Wise Grades (0–20 Scale)</h2>
+      {% if records %}
+        <canvas id="studentGradesChart" height="220"></canvas>
+      {% else %}
+        <p class="text-muted small mb-0">No academic records yet. Ask your teacher to add grades.</p>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card em-card p-3 h-100">
+      <h2 class="h6 fw-bold mb-3">Academic Records</h2>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle small mb-0">
+          <thead class="table-light">
+            <tr><th>Subject</th><th>Term</th><th>G1</th><th>G2</th><th>G3</th><th>Grade</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            {% for r in records %}
+              <tr>
+                <td><strong>{{ r.subject.code }}</strong><div class="text-muted">{{ r.subject.title }}</div></td>
+                <td>{{ r.term }}</td>
+                <td>{{ r.g1_score }}</td>
+                <td>{{ r.g2_score }}</td>
+                <td>{{ r.g3_score|default:"—" }}</td>
+                <td><span class="badge bg-primary">{{ r.letter_grade }}</span></td>
+                <td>
+                  {% if r.is_at_risk %}<span class="badge bg-danger-subtle text-danger">Needs Focus</span>
+                  {% else %}<span class="badge bg-success-subtle text-success">On Track</span>{% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="7" class="text-center text-muted py-3">No grades recorded yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Study Plans + Recent Activity -->
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card em-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h6 fw-bold mb-0">AI Study Recommendations</h2>
+        <a href="{% url 'ai_services:study_plans' %}" class="small text-decoration-none">View all</a>
+      </div>
+      {% for plan in study_plans %}
+        <div class="border rounded p-2 mb-2 bg-light">
+          <div class="fw-semibold small">{{ plan.title }}</div>
+          <div class="text-muted small">{{ plan.items.count }} scheduled task(s)</div>
+        </div>
+      {% empty %}
+        <p class="small text-muted mb-2">No study plans yet.</p>
+        <a href="{% url 'ai_services:agent_chat' %}" class="btn btn-sm btn-outline-primary">Generate with AI Agent</a>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card em-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h6 fw-bold mb-0">Recent AI-Generated Resources</h2>
+        <a href="{% url 'ai_services:genai_content' %}" class="small text-decoration-none">Generate new</a>
+      </div>
+      <ul class="list-group list-group-flush small">
+        {% for res in ai_resources %}
+          <li class="list-group-item px-0 d-flex justify-content-between">
+            <span><strong>{{ res.get_resource_type_display }}:</strong> {{ res.topic }}</span>
+            <span class="text-muted">{{ res.created_at|date:"M d" }}</span>
+          </li>
+        {% empty %}
+          <li class="list-group-item px-0 text-muted">No AI study resources saved yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if records %}
+<script>
+  const ctx = document.getElementById('studentGradesChart');
+  if (ctx) {
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: {{ chart_labels_json|safe }},
+        datasets: [{
+          label: 'Score (/20)',
+          data: {{ chart_scores_json|safe }},
+          backgroundColor: '#4f46e5',
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        scales: { y: { beginAtZero: true, max: 20 } },
+        plugins: { legend: { display: false } }
+      }
+    });
+  }
+</script>
+{% endif %}
+{% endblock %}

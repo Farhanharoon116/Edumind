@@ -1,0 +1,150 @@
+{
+  "model_name": "edumind_mnist_cnn",
+  "dataset": "MNIST Handwritten Digits (keras.datasets.mnist)",
+  "train_samples": 60000,
+  "test_samples": 10000,
+  "input_shape": [
+    28,
+    28,
+    1
+  ],
+  "num_classes": 10,
+  "epochs_trained": 6,
+  "batch_size": 128,
+  "validation_split": 0.1,
+  "total_params": 225034,
+  "test_loss": 0.0306,
+  "test_accuracy": 0.9892,
+  "final_train_accuracy": 0.9867,
+  "final_val_accuracy": 0.9908,
+  "confusion_matrix": [
+    [
+      974,
+      0,
+      0,
+      0,
+      0,
+      0,
+      4,
+      1,
+      1,
+      0
+    ],
+    [
+      0,
+      1131,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0
+    ],
+    [
+      2,
+      0,
+      1024,
+      0,
+      1,
+      0,
+      0,
+      5,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      3,
+      999,
+      0,
+      4,
+      0,
+      2,
+      2,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      980,
+      0,
+      1,
+      0,
+      0,
+      1
+    ],
+    [
+      1,
+      0,
+      1,
+      4,
+      0,
+      884,
+      1,
+      1,
+      0,
+      0
+    ],
+    [
+      3,
+      2,
+      1,
+      0,
+      6,
+      4,
+      942,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      2,
+      3,
+      2,
+      0,
+      0,
+      0,
+      1020,
+      0,
+      1
+    ],
+    [
+      3,
+      1,
+      3,
+      0,
+      2,
+      1,
+      0,
+      2,
+      961,
+      1
+    ],
+    [
+      4,
+      3,
+      0,
+      1,
+      11,
+      5,
+      0,
+      7,
+      1,
+      977
+    ]
+  ],
+  "artifact": "mnist_cnn.keras",
+  "charts": [
+    "01_mnist_samples.png",
+    "02_training_curves.png",
+    "03_confusion_matrix.png",
+    "04_sample_predictions.png",
+    "sample_digit_7.png"
+  ]
+}

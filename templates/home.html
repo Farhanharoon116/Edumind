@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}EduMind AI — Smart Education Platform{% endblock %}
+
+{% block content %}
+<div class="py-5">
+  <div class="row align-items-center g-5">
+    <div class="col-lg-6">
+      <span class="badge bg-primary bg-opacity-10 text-primary mb-3 px-3 py-2">SMIT Final Examination Project</span>
+      <h1 class="display-5 fw-bold mb-3">AI-Powered Smart Education Platform</h1>
+      <p class="lead text-muted mb-4">
+        EduMind AI unites Exploratory Data Analysis, Machine Learning, Deep Learning, Generative AI,
+        Agentic AI, and Django into one clean academic workspace for students and teachers.
+      </p>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'accounts:login' %}" class="btn btn-indigo btn-lg px-4">Sign In</a>
+        <a href="{% url 'accounts:register_student' %}" class="btn btn-outline-primary btn-lg px-4">Join as Student</a>
+        <a href="{% url 'accounts:register_teacher' %}" class="btn btn-outline-secondary btn-lg px-4">Join as Teacher</a>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="row g-3">
+        <div class="col-6"><div class="card em-card p-3"><i class="bi bi-bar-chart-line fs-3 text-primary mb-2"></i><h6 class="fw-bold mb-1">EDA Insights</h6><p class="small text-muted mb-0">UCI Student Performance analytics &amp; 8 verified charts.</p></div></div>
+        <div class="col-6"><div class="card em-card p-3"><i class="bi bi-cpu fs-3 text-indigo mb-2"></i><h6 class="fw-bold mb-1">ML Prediction</h6><p class="small text-muted mb-0">Score regression (R² 0.80) &amp; 3-class risk classification.</p></div></div>
+        <div class="col-6"><div class="card em-card p-3"><i class="bi bi-image fs-3 text-success mb-2"></i><h6 class="fw-bold mb-1">DL Digit CNN</h6><p class="small text-muted mb-0">MNIST Keras CNN achieving 98.92% test accuracy.</p></div></div>
+        <div class="col-6"><div class="card em-card p-3"><i class="bi bi-robot fs-3 text-warning mb-2"></i><h6 class="fw-bold mb-1">GenAI &amp; Agent</h6><p class="small text-muted mb-0">Notes, MCQs &amp; tool-calling personalized study plans.</p></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

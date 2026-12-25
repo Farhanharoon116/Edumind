@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Quizzes — EduMind AI{% endblock %}
+{% block content %}
+<h1 class="h4 fw-bold mb-3">Quizzes</h1>
+<div class="row g-3">
+  {% for item in items %}
+    <div class="col-md-4">
+      <div class="card em-card p-3 h-100">
+        <span class="badge bg-info-subtle text-info align-self-start">{{ item.quiz.subject.code }}</span>
+        <h2 class="h6 fw-bold mt-2">{{ item.quiz.title }}</h2>
+        <div class="small text-muted mb-3">{{ item.quiz.questions.count }} question(s)</div>
+        {% if item.latest_attempt %}
+          <div class="small text-success mb-2">Last Score: <strong>{{ item.latest_attempt.score_pct }}%</strong></div>
+        {% endif %}
+        {% if user.is_student %}
+          <a href="{% url 'assessments:take_quiz' item.quiz.id %}" class="btn btn-sm btn-indigo mt-auto">Start Quiz</a>
+        {% endif %}
+      </div>
+    </div>
+  {% empty %}
+    <div class="col-12"><div class="card em-card p-4 text-center text-muted">No quizzes available yet.</div></div>
+  {% endfor %}
+</div>
+{% endblock %}
