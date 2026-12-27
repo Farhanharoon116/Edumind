@@ -1,5 +1,21 @@
+import secrets
+
+from django.conf import settings
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db import models
+from django.utils import timezone
+
+
+_JOIN_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+
+def generate_unique_join_code(length: int = 8) -> str:
+    """Generate a cryptographically random, unambiguous, unique class join code."""
+    for _ in range(20):
+        code = "".join(secrets.choice(_JOIN_CODE_ALPHABET) for _ in range(length))
+        if not Subject.objects.filter(join_code=code).exists():
+            return code
+    return secrets.token_hex(6).upper()
 
 
 class Subject(models.Model):
@@ -15,9 +31,26 @@ class Subject(models.Model):
         blank=True,
         related_name="subjects",
     )
+    join_code = models.CharField(max_length=16, unique=True, blank=True, null=True)
+    join_code_active = models.BooleanField(default=True)
+    join_code_updated_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["code"]
+
+    def regenerate_join_code(self, save: bool = True) -> str:
+        self.join_code = generate_unique_join_code()
+        self.join_code_active = True
+        self.join_code_updated_at = timezone.now()
+        if save:
+            self.save(update_fields=["join_code", "join_code_active", "join_code_updated_at"])
+        return self.join_code
+
+    def save(self, *args, **kwargs):
+        if not self.join_code:
+            self.join_code = generate_unique_join_code()
+            self.join_code_updated_at = timezone.now()
+        super().save(*args, **kwargs)
 
     def __str__(self) -> str:
         return f"{self.code} — {self.title}"
@@ -46,6 +79,138 @@ class Enrollment(models.Model):
 
     def __str__(self) -> str:
         return f"{self.student.roll_number} -> {self.subject.code} (Sem {self.semester})"
+
+
+class EnrollmentRequest(models.Model):
+    ORIGIN_JOIN_CODE = "join_code"
+    ORIGIN_TEACHER_INVITE = "teacher_invite"
+    ORIGIN_CHOICES = [
+        (ORIGIN_JOIN_CODE, "Join Code Request"),
+        (ORIGIN_TEACHER_INVITE, "Teacher Invitation"),
+    ]
+
+    STATUS_PENDING = "pending"
+    STATUS_APPROVED = "approved"
+    STATUS_REJECTED = "rejected"
+    STATUS_CANCELLED = "cancelled"
+    STATUS_CHOICES = [
+        (STATUS_PENDING, "Pending"),
+        (STATUS_APPROVED, "Approved"),
+        (STATUS_REJECTED, "Rejected"),
+        (STATUS_CANCELLED, "Cancelled"),
+    ]
+
+    subject = models.ForeignKey(
+        Subject, on_delete=models.CASCADE, related_name="enrollment_requests"
+    )
+    student = models.ForeignKey(
+        "students.StudentProfile",
+        on_delete=models.CASCADE,
+        related_name="enrollment_requests",
+    )
+    initiated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="initiated_enrollment_requests",
+    )
+    origin = models.CharField(max_length=20, choices=ORIGIN_CHOICES)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_PENDING)
+    created_at = models.DateTimeField(auto_now_add=True)
+    responded_at = models.DateTimeField(null=True, blank=True)
+    responded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="responded_enrollment_requests",
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["subject", "status"], name="idx_enr_req_subj_status"),
+            models.Index(fields=["student", "status"], name="idx_enr_req_stud_status"),
+        ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["student", "subject"],
+                condition=models.Q(status="pending"),
+                name="unique_pending_enrollment_request",
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.student.roll_number} -> {self.subject.code} ({self.origin}, {self.status})"
+
+
+class Notification(models.Model):
+    recipient = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="notifications",
+    )
+    title = models.CharField(max_length=120)
+    message = models.TextField()
+    link = models.CharField(max_length=200, blank=True)
+    is_read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return f"{self.recipient.username}: {self.title}"
+
+
+class ClassSchedule(models.Model):
+    DAY_CHOICES = [
+        (0, "Monday"),
+        (1, "Tuesday"),
+        (2, "Wednesday"),
+        (3, "Thursday"),
+        (4, "Friday"),
+        (5, "Saturday"),
+        (6, "Sunday"),
+    ]
+
+    subject = models.ForeignKey(
+        Subject, on_delete=models.CASCADE, related_name="schedules"
+    )
+    day_of_week = models.PositiveSmallIntegerField(choices=DAY_CHOICES)
+    start_time = models.TimeField()
+    end_time = models.TimeField()
+    room = models.CharField(max_length=40, blank=True)
+
+    class Meta:
+        ordering = ["day_of_week", "start_time"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["subject", "day_of_week", "start_time"],
+                name="unique_subject_schedule_slot",
+            )
+        ]
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+
+        if self.start_time and self.end_time and self.end_time <= self.start_time:
+            raise ValidationError("End time must be after start time.")
+
+    def is_today(self, now=None) -> bool:
+        from django.utils import timezone
+
+        now = timezone.localtime(now or timezone.now())
+        return self.day_of_week == now.weekday()
+
+    def is_live_now(self, now=None) -> bool:
+        from django.utils import timezone
+
+        now = timezone.localtime(now or timezone.now())
+        return self.day_of_week == now.weekday() and self.start_time <= now.time() <= self.end_time
+
+    def __str__(self) -> str:
+        return f"{self.subject.code} · {self.get_day_of_week_display()} {self.start_time.strftime('%H:%M')}–{self.end_time.strftime('%H:%M')}"
 
 
 class Attendance(models.Model):

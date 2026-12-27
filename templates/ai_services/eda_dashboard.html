@@ -1,31 +1,39 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}EDA Insights — EduMind AI{% endblock %}
+{% block title %}Academic Analytics (EDA) — EduMind AI{% endblock %}
+{% block breadcrumb %}Academic Analytics{% endblock %}
+
 {% block content %}
 <div class="mb-4">
-  <h1 class="h3 fw-bold mb-1">Exploratory Data Analysis (UCI Student Performance)</h1>
-  <div class="small text-muted">Verified statistics and visualizations generated from <code>data/raw/student-mat.csv</code>.</div>
+  <h1 class="h3 fw-bold mb-1">Academic Analytics (EDA)</h1>
+  <div class="small text-secondary">Verified statistics and visualizations generated from the UCI Student Performance dataset (<code>data/raw/student-mat.csv</code>).</div>
 </div>
 
 {% if eda %}
 <div class="row g-3 mb-4">
-  <div class="col-6 col-md-3"><div class="card em-card p-3"><div class="em-kpi-label">Records</div><div class="em-kpi-value">{{ eda.rows }}</div><div class="small text-muted">{{ eda.columns }} columns</div></div></div>
-  <div class="col-6 col-md-3"><div class="card em-card p-3"><div class="em-kpi-label">Mean / Median G3</div><div class="em-kpi-value">{{ eda.g3_mean }}<span class="fs-6 text-muted"> / {{ eda.g3_median }}</span></div><div class="small text-muted">Std: {{ eda.g3_std }}</div></div></div>
-  <div class="col-6 col-md-3"><div class="card em-card p-3"><div class="em-kpi-label">Pass Rate</div><div class="em-kpi-value text-success">{{ eda.pass_rate_pct }}%</div><div class="small text-muted">G3 &gt;= 10</div></div></div>
-  <div class="col-6 col-md-3"><div class="card em-card p-3"><div class="em-kpi-label">At-Risk Rate</div><div class="em-kpi-value text-danger">{{ eda.at_risk_rate_pct }}%</div><div class="small text-muted">{{ eda.zero_g3_count }} zero grades</div></div></div>
+  <div class="col-6 col-md-3"><div class="em-card em-kpi-card"><div class="em-kpi-label">Records</div><div class="em-kpi-value">{{ eda.rows }}</div><div class="small text-secondary">{{ eda.columns }} columns</div></div></div>
+  <div class="col-6 col-md-3"><div class="em-card em-kpi-card"><div class="em-kpi-label">Mean / Median G3</div><div class="em-kpi-value">{{ eda.g3_mean }}<span class="fs-6 text-secondary"> / {{ eda.g3_median }}</span></div><div class="small text-secondary">Std: {{ eda.g3_std }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="em-card em-kpi-card"><div class="em-kpi-label">Pass Rate</div><div class="em-kpi-value text-success">{{ eda.pass_rate_pct }}%</div><div class="small text-secondary">G3 &gt;= 10</div></div></div>
+  <div class="col-6 col-md-3"><div class="em-card em-kpi-card"><div class="em-kpi-label">At-Risk Rate</div><div class="em-kpi-value text-danger">{{ eda.at_risk_rate_pct }}%</div><div class="small text-secondary">{{ eda.zero_g3_count }} zero grades</div></div></div>
 </div>
 
 <div class="row g-3">
   {% for chart in eda.charts %}
     <div class="col-lg-6">
-      <div class="card em-card p-3">
-        <div class="small fw-semibold text-muted mb-2">{{ chart }}</div>
-        <img src="{% static 'charts/'|add:chart %}" alt="{{ chart }}" class="img-fluid rounded">
+      <div class="em-card p-3">
+        <div class="small fw-semibold text-secondary mb-2">{{ chart }}</div>
+        <img src="{% static 'charts/'|add:chart %}" alt="{{ chart }}" class="img-fluid rounded-2">
       </div>
     </div>
   {% endfor %}
 </div>
 {% else %}
-  <div class="alert alert-warning">EDA summary not found. Run <code>notebooks/01_student_performance_eda.ipynb</code> first.</div>
+  <div class="em-card p-4">
+    <div class="em-empty-state">
+      <div class="em-empty-icon"><i class="bi bi-bar-chart"></i></div>
+      <div class="fw-semibold">EDA summary not found</div>
+      <div class="small mt-1">Run <code>notebooks/01_student_performance_eda.ipynb</code> to generate statistics and charts.</div>
+    </div>
+  </div>
 {% endif %}
 {% endblock %}

@@ -195,7 +195,7 @@ def run_academic_agent(student: StudentProfile, user_prompt: str) -> dict[str, A
             student,
             prompt,
             trace,
-            reason="Executed all 5 real Python tools via deterministic orchestrator (GROQ_API_KEY not set in .env).",
+            reason="Executed all 5 real academic tools using the structured workflow orchestrator.",
         )
 
     try:
@@ -232,8 +232,8 @@ def run_academic_agent(student: StudentProfile, user_prompt: str) -> dict[str, A
                 )
                 return {
                     "ok": True,
-                    "execution_mode": f"groq-tool-calling:{model}",
-                    "mode_note": f"LLM ({model}) dynamically selected and invoked {len(trace)} tool(s).",
+                    "execution_mode": "ai-tool-calling",
+                    "mode_note": f"AI Learning Agent dynamically selected and executed {len(trace)} tool(s).",
                     "session_id": session.id,
                     "response": final_text,
                     "trace": trace,
@@ -292,11 +292,11 @@ def run_academic_agent(student: StudentProfile, user_prompt: str) -> dict[str, A
             reason=f"Reached max iterations ({MAX_ITERATIONS}); finalized using collected tool outputs.",
         )
 
-    except Exception as exc:
+    except Exception:
         return _run_deterministic_workflow(
             session,
             student,
             prompt,
             trace,
-            reason=f"Groq tool-calling unavailable ({exc}); completed via deterministic 5-tool workflow.",
+            reason="Completed analysis via the structured 5-tool workflow.",
         )

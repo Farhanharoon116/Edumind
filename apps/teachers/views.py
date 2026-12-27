@@ -22,8 +22,6 @@ def teacher_dashboard_view(request):
     students_qs = StudentProfile.objects.filter(
         Q(id__in=student_ids) | Q(enrollments__subject__in=subjects)
     ).select_related("user").distinct()
-    if not subjects.exists():
-        students_qs = StudentProfile.objects.select_related("user").all()
 
     if query:
         students_qs = students_qs.filter(

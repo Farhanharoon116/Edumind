@@ -16,9 +16,8 @@ import json
 from pathlib import Path
 from typing import Any
 
-import joblib
-import numpy as np
-import pandas as pd
+# Heavy ML libraries (joblib, numpy, pandas) are imported lazily inside functions
+# so Django startup and non-ML pages (login, dashboards, attendance) stay instant.
 
 # Resolve project root cleanly: apps/ai_services/ml/predictor.py -> project root
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
@@ -48,6 +47,8 @@ def _load_regression_pipeline():
         raise FileNotFoundError(
             f"Regression model not found at {REG_MODEL_PATH}. Run the ML training notebook first."
         )
+    import joblib
+
     return joblib.load(REG_MODEL_PATH)
 
 
@@ -57,6 +58,8 @@ def _load_classification_pipeline():
         raise FileNotFoundError(
             f"Classification model not found at {CLS_MODEL_PATH}. Run the ML training notebook first."
         )
+    import joblib
+
     return joblib.load(CLS_MODEL_PATH)
 
 
@@ -68,8 +71,11 @@ def _score_to_band(score: float) -> str:
     return "High Performance"
 
 
-def _validate_and_prepare(student_data: dict[str, Any]) -> pd.DataFrame:
+def _validate_and_prepare(student_data: dict[str, Any]):
     """Validate student_data against ml_metrics.json feature_schema and return 1-row DataFrame."""
+    import math
+    import pandas as pd
+
     if not isinstance(student_data, dict):
         raise InputValidationError("student_data must be a dictionary of feature name -> value.")
 
@@ -92,7 +98,7 @@ def _validate_and_prepare(student_data: dict[str, Any]) -> pd.DataFrame:
         if col in num_schema:
             try:
                 fval = float(val)
-                if np.isnan(fval) or np.isinf(fval):
+                if math.isnan(fval) or math.isinf(fval):
                     raise ValueError("NaN/Inf")
             except (TypeError, ValueError):
                 errors.append(f"'{col}' must be a valid number (got {val!r}).")
@@ -134,7 +140,7 @@ def predict_student_score(student_data: dict[str, Any]) -> dict[str, Any]:
         metrics = _load_metrics_raw()
 
         raw_pred = float(pipe.predict(X_one)[0])
-        clipped_pred = round(float(np.clip(raw_pred, 0.0, 20.0)), 2)
+        clipped_pred = round(max(0.0, min(raw_pred, 20.0)), 2)
 
         return {
             "ok": True,

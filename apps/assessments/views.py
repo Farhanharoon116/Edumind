@@ -4,19 +4,31 @@ from django.shortcuts import render, redirect, get_object_or_404
 
 from apps.accounts.decorators import role_required
 from apps.academics.models import Subject
-from apps.assessments.forms import AssignmentForm
-from apps.assessments.models import Assignment, AssignmentSubmission, Quiz, QuizAttempt
+from apps.assessments.forms import AssignmentForm, QuizForm
+from apps.assessments.models import Assignment, AssignmentSubmission, Quiz, QuizQuestion, QuizAttempt
+
+
+def _teacher_subjects(user):
+    if user.is_superuser:
+        return Subject.objects.all()
+    return Subject.objects.filter(teacher=getattr(user, "teacher_profile", None))
 
 
 @role_required("teacher", "admin")
 def manage_assignments_view(request):
-    subjects = Subject.objects.all() if request.user.is_superuser else Subject.objects.filter(
-        teacher=getattr(request.user, "teacher_profile", None)
-    )
+    subjects = _teacher_subjects(request.user)
+    selected_subject_id = request.GET.get("subject", "").strip()
     assignments = Assignment.objects.filter(subject__in=subjects).select_related("subject")
     submissions = AssignmentSubmission.objects.filter(
         assignment__subject__in=subjects
-    ).select_related("assignment", "student__user")
+    ).select_related("assignment__subject", "student__user")
+
+    selected_subject = None
+    if selected_subject_id.isdigit():
+        selected_subject = subjects.filter(pk=int(selected_subject_id)).first()
+        if selected_subject:
+            assignments = assignments.filter(subject=selected_subject)
+            submissions = submissions.filter(assignment__subject=selected_subject)
 
     form = AssignmentForm(request.POST or None)
     form.fields["subject"].queryset = subjects
@@ -28,7 +40,13 @@ def manage_assignments_view(request):
     return render(
         request,
         "assessments/manage_assignments.html",
-        {"assignments": assignments, "submissions": submissions, "form": form},
+        {
+            "assignments": assignments,
+            "submissions": submissions,
+            "form": form,
+            "subjects": subjects,
+            "selected_subject": selected_subject,
+        },
     )
 
 
@@ -60,7 +78,15 @@ def grade_submission_view(request, pk):
 def student_assignments_view(request):
     student = request.user.student_profile
     enrolled_subjects = Subject.objects.filter(enrollments__student=student).distinct()
+    selected_subject_id = request.GET.get("subject", "").strip()
     assignments = Assignment.objects.filter(subject__in=enrolled_subjects).select_related("subject")
+
+    selected_subject = None
+    if selected_subject_id.isdigit():
+        selected_subject = enrolled_subjects.filter(pk=int(selected_subject_id)).first()
+        if selected_subject:
+            assignments = assignments.filter(subject=selected_subject)
+
     submissions_map = {
         s.assignment_id: s
         for s in AssignmentSubmission.objects.filter(student=student, assignment__in=assignments)
@@ -79,18 +105,99 @@ def student_assignments_view(request):
         return redirect("assessments:student_assignments")
 
     items = [{"assignment": a, "submission": submissions_map.get(a.id)} for a in assignments]
-    return render(request, "assessments/student_assignments.html", {"items": items})
+    return render(
+        request,
+        "assessments/student_assignments.html",
+        {
+            "items": items,
+            "enrolled_subjects": enrolled_subjects,
+            "selected_subject": selected_subject,
+        },
+    )
 
 
 @login_required
 def quiz_list_view(request):
-    quizzes = Quiz.objects.select_related("subject").prefetch_related("questions")
+    quizzes = Quiz.objects.select_related("subject").prefetch_related("questions", "attempts")
     attempts_map = {}
+    quiz_form = None
+    teacher_subjects = Subject.objects.none()
+
     if request.user.is_student and hasattr(request.user, "student_profile"):
         for att in QuizAttempt.objects.filter(student=request.user.student_profile):
             attempts_map.setdefault(att.quiz_id, att)
+    elif request.user.is_teacher or request.user.is_superuser:
+        teacher_subjects = _teacher_subjects(request.user)
+        quizzes = quizzes.filter(subject__in=teacher_subjects)
+        quiz_form = QuizForm()
+        quiz_form.fields["subject"].queryset = teacher_subjects
+
     items = [{"quiz": q, "latest_attempt": attempts_map.get(q.id)} for q in quizzes]
-    return render(request, "assessments/quiz_list.html", {"items": items})
+    return render(
+        request,
+        "assessments/quiz_list.html",
+        {"items": items, "quiz_form": quiz_form, "teacher_subjects": teacher_subjects},
+    )
+
+
+@role_required("teacher", "admin")
+def create_quiz_view(request):
+    subjects = _teacher_subjects(request.user)
+    if request.method == "POST":
+        form = QuizForm(request.POST)
+        form.fields["subject"].queryset = subjects
+        if form.is_valid():
+            quiz = form.save(commit=False)
+            quiz.created_by = request.user
+            quiz.save()
+            messages.success(request, f"Quiz '{quiz.title}' created. Now add questions below!")
+            return redirect("assessments:manage_quiz", pk=quiz.id)
+        errors = " ".join(str(e) for errs in form.errors.values() for e in errs)
+        messages.error(request, f"Could not create quiz: {errors}")
+    return redirect("assessments:quiz_list")
+
+
+@role_required("teacher", "admin")
+def manage_quiz_view(request, pk):
+    subjects = _teacher_subjects(request.user)
+    quiz = get_object_or_404(Quiz.objects.select_related("subject").prefetch_related("questions", "attempts"), pk=pk, subject__in=subjects)
+
+    if request.method == "POST":
+        prompt = request.POST.get("prompt", "").strip()
+        options = [
+            request.POST.get("opt_0", "").strip(),
+            request.POST.get("opt_1", "").strip(),
+            request.POST.get("opt_2", "").strip(),
+            request.POST.get("opt_3", "").strip(),
+        ]
+        correct_raw = request.POST.get("correct_index", "0").strip()
+        explanation = request.POST.get("explanation", "").strip()
+
+        if not prompt or any(not o for o in options) or correct_raw not in {"0", "1", "2", "3"}:
+            messages.error(request, "Please fill the question prompt, all 4 options, and select the correct option.")
+        else:
+            QuizQuestion.objects.create(
+                quiz=quiz,
+                prompt=prompt,
+                options=options,
+                correct_index=int(correct_raw),
+                explanation=explanation,
+            )
+            messages.success(request, "Question added to quiz.")
+            return redirect("assessments:manage_quiz", pk=quiz.id)
+
+    return render(request, "assessments/manage_quiz.html", {"quiz": quiz, "questions": quiz.questions.all()})
+
+
+@role_required("teacher", "admin")
+def delete_question_view(request, pk):
+    subjects = _teacher_subjects(request.user)
+    question = get_object_or_404(QuizQuestion, pk=pk, quiz__subject__in=subjects)
+    quiz_id = question.quiz_id
+    if request.method == "POST":
+        question.delete()
+        messages.info(request, "Question removed.")
+    return redirect("assessments:manage_quiz", pk=quiz_id)
 
 
 @role_required("student")

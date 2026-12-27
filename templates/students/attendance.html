@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}My Attendance — EduMind AI{% endblock %}
+{% block breadcrumb %}My Attendance{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">My Attendance History</h1>
+    <div class="small text-secondary">Detailed date-wise attendance record across your enrolled courses.</div>
+  </div>
+  <a href="{% url 'students:dashboard' %}" class="btn btn-sm btn-em-outline">Back to Dashboard</a>
+</div>
+
+<!-- KPI Summary -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="em-card em-kpi-card">
+      <div class="em-kpi-label">Attendance Rate</div>
+      <div class="em-kpi-value">{% if att_pct is not None %}{{ att_pct }}%{% else %}—{% endif %}</div>
+      <div class="small text-secondary">{{ total }} recorded class(es)</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="em-card em-kpi-card">
+      <div class="em-kpi-label">Present</div>
+      <div class="em-kpi-value text-success">{{ present_count }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="em-card em-kpi-card">
+      <div class="em-kpi-label">Late</div>
+      <div class="em-kpi-value text-warning">{{ late_count }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="em-card em-kpi-card">
+      <div class="em-kpi-label">Absent</div>
+      <div class="em-kpi-value text-danger">{{ absent_count }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- Detailed Date-Wise Table + Course Filter -->
+<div class="em-card p-3 p-md-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <div class="d-flex flex-wrap align-items-center gap-2" role="navigation" aria-label="Filter attendance by course">
+      <a href="{% url 'students:attendance' %}" class="btn btn-sm {% if not selected_subject %}btn-em-navy{% else %}btn-em-outline{% endif %}">All Courses</a>
+      {% for s in enrolled_subjects %}
+        <a href="{% url 'students:attendance' %}?subject={{ s.id }}" class="btn btn-sm {% if selected_subject and selected_subject.id == s.id %}btn-em-navy{% else %}btn-em-outline{% endif %}">{{ s.code }}</a>
+      {% endfor %}
+    </div>
+    <span class="em-badge em-badge-navy em-num">
+      {{ logs|length }} record{% if logs|length != 1 %}s{% endif %}
+      {% if selected_subject %} in {{ selected_subject.code }}{% endif %}
+    </span>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Day</th>
+          <th>Course</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+          <tr>
+            <td class="fw-semibold em-num">{{ log.date|date:"M d, Y" }}</td>
+            <td class="small text-secondary">{{ log.date|date:"l" }}</td>
+            <td>
+              <span class="em-badge em-badge-info fw-semibold">{{ log.subject.code }}</span>
+              <span class="small text-secondary ms-1">{{ log.subject.title }}</span>
+            </td>
+            <td>
+              {% if log.status == 'present' %}<span class="em-badge em-badge-success"><i class="bi bi-check2-circle"></i>Present</span>
+              {% elif log.status == 'late' %}<span class="em-badge em-badge-warning"><i class="bi bi-clock"></i>Late</span>
+              {% else %}<span class="em-badge em-badge-danger"><i class="bi bi-x-circle"></i>Absent</span>{% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="4">
+              <div class="em-empty-state py-4">
+                <div class="em-empty-icon"><i class="bi bi-calendar-x"></i></div>
+                <div class="fw-semibold">{% if selected_subject %}No attendance records for {{ selected_subject.code }} yet{% else %}No attendance records yet{% endif %}</div>
+                <div class="small mt-1">Once your teacher marks attendance for a class, it will appear here by date.</div>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

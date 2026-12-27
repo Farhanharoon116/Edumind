@@ -1,53 +1,81 @@
 {% extends "base.html" %}
 {% block title %}Teacher Dashboard — EduMind AI{% endblock %}
+{% block breadcrumb %}Teacher Dashboard{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
   <div>
     <h1 class="h3 fw-bold mb-1">Teacher Dashboard</h1>
-    <div class="text-muted small">Monitor student progress, attendance, assignments, and at-risk learners.</div>
+    <div class="small text-secondary">Monitor student progress, attendance, assignments, and at-risk learners.</div>
   </div>
-  <div class="d-flex gap-2 mt-2 mt-md-0">
-    <a href="{% url 'academics:manage_records' %}" class="btn btn-indigo btn-sm"><i class="bi bi-plus-circle me-1"></i>Add Record</a>
-    <a href="{% url 'academics:manage_attendance' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-person-check me-1"></i>Mark Attendance</a>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'academics:manage_attendance' %}" class="btn btn-sm btn-em-outline"><i class="bi bi-person-check me-1"></i>Mark Attendance</a>
+    <a href="{% url 'academics:manage_records' %}" class="btn btn-sm btn-em-primary"><i class="bi bi-plus-circle me-1"></i>Add Academic Record</a>
   </div>
 </div>
 
 <!-- KPI Row -->
 <div class="row g-3 mb-4">
-  <div class="col-6 col-xl-3"><div class="card em-card p-3"><div class="em-kpi-label">Total Students</div><div class="em-kpi-value">{{ total_students }}</div></div></div>
-  <div class="col-6 col-xl-3"><div class="card em-card p-3"><div class="em-kpi-label">At-Risk Students</div><div class="em-kpi-value text-danger">{{ at_risk_students|length }}</div></div></div>
-  <div class="col-6 col-xl-3"><div class="card em-card p-3"><div class="em-kpi-label">Academic Records</div><div class="em-kpi-value">{{ total_records }}</div></div></div>
-  <div class="col-6 col-xl-3"><div class="card em-card p-3"><div class="em-kpi-label">Assignments</div><div class="em-kpi-value">{{ total_assignments }}</div></div></div>
+  <div class="col-6 col-xl-3">
+    <div class="em-card em-card-hover em-kpi-card">
+      <div class="d-flex justify-content-between align-items-start mb-2"><span class="em-kpi-label">Total Students</span><span class="em-kpi-icon em-kpi-icon-navy"><i class="bi bi-people"></i></span></div>
+      <div class="em-kpi-value">{{ total_students }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="em-card em-card-hover em-kpi-card">
+      <div class="d-flex justify-content-between align-items-start mb-2"><span class="em-kpi-label">At-Risk Students</span><span class="em-kpi-icon em-kpi-icon-red"><i class="bi bi-exclamation-triangle"></i></span></div>
+      <div class="em-kpi-value text-danger">{{ at_risk_students|length }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="em-card em-card-hover em-kpi-card">
+      <div class="d-flex justify-content-between align-items-start mb-2"><span class="em-kpi-label">Academic Records</span><span class="em-kpi-icon em-kpi-icon-blue"><i class="bi bi-card-checklist"></i></span></div>
+      <div class="em-kpi-value">{{ total_records }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="em-card em-card-hover em-kpi-card">
+      <div class="d-flex justify-content-between align-items-start mb-2"><span class="em-kpi-label">Assignments</span><span class="em-kpi-icon em-kpi-icon-amber"><i class="bi bi-journal-text"></i></span></div>
+      <div class="em-kpi-value">{{ total_assignments }}</div>
+    </div>
+  </div>
 </div>
 
 <div class="row g-3 mb-4">
   <div class="col-lg-5">
-    <div class="card em-card p-3 h-100">
+    <div class="em-card p-3 p-md-4 h-100">
       <h2 class="h6 fw-bold mb-3">Average Score by Subject (0–20)</h2>
       {% if subjects %}
         <canvas id="teacherSubjectChart" height="220"></canvas>
       {% else %}
-        <p class="small text-muted">No subjects yet. <a href="{% url 'academics:manage_subjects' %}">Create a subject</a>.</p>
+        <div class="em-empty-state">
+          <div class="em-empty-icon"><i class="bi bi-book"></i></div>
+          <div class="fw-semibold small">No subjects created yet</div>
+          <a href="{% url 'academics:manage_subjects' %}" class="btn btn-sm btn-em-primary mt-2">Create Subject</a>
+        </div>
       {% endif %}
     </div>
   </div>
   <div class="col-lg-7">
-    <div class="card em-card p-3 h-100">
-      <h2 class="h6 fw-bold mb-3 text-danger"><i class="bi bi-exclamation-triangle me-1"></i>At-Risk Students (Score &lt; 10 or Attendance &lt; 75%)</h2>
+    <div class="em-card p-3 p-md-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0 text-danger"><i class="bi bi-exclamation-triangle me-1"></i>At-Risk Students</h2>
+        <span class="em-badge em-badge-danger">Score &lt; 10 or Att. &lt; 75%</span>
+      </div>
       <div class="table-responsive">
-        <table class="table table-sm align-middle small mb-0">
-          <thead class="table-light"><tr><th>Student</th><th>Roll No</th><th>Avg Score</th><th>Attendance</th></tr></thead>
+        <table class="table table-hover align-middle small mb-0">
+          <thead><tr><th>Student</th><th>Roll No</th><th class="text-end">Avg Score</th><th class="text-end">Attendance</th></tr></thead>
           <tbody>
             {% for item in at_risk_students %}
               <tr>
-                <td>{{ item.student.full_name }}</td>
+                <td class="fw-semibold">{{ item.student.full_name }}</td>
                 <td>{{ item.student.roll_number }}</td>
-                <td class="text-danger fw-semibold">{% if item.avg_score is not None %}{{ item.avg_score }}/20{% else %}—{% endif %}</td>
-                <td>{% if item.attendance_pct is not None %}{{ item.attendance_pct }}%{% else %}—{% endif %}</td>
+                <td class="text-end em-num text-danger fw-semibold">{% if item.avg_score is not None %}{{ item.avg_score }}/20{% else %}—{% endif %}</td>
+                <td class="text-end em-num">{% if item.attendance_pct is not None %}{{ item.attendance_pct }}%{% else %}—{% endif %}</td>
               </tr>
             {% empty %}
-              <tr><td colspan="4" class="text-center text-muted py-3">No students currently flagged at risk.</td></tr>
+              <tr><td colspan="4"><div class="em-empty-state py-3"><div class="em-empty-icon"><i class="bi bi-check-circle text-success"></i></div><div class="small fw-semibold">No students currently flagged at risk.</div></div></td></tr>
             {% endfor %}
           </tbody>
         </table>
@@ -57,18 +85,19 @@
 </div>
 
 <!-- Student List & Search -->
-<div class="card em-card p-3">
+<div class="em-card p-3 p-md-4">
   <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
     <h2 class="h6 fw-bold mb-0">Student Performance Overview</h2>
     <form method="get" class="d-flex gap-2">
-      <input type="text" name="q" value="{{ query }}" class="form-control form-control-sm" placeholder="Search name or roll no...">
-      <button type="submit" class="btn btn-sm btn-outline-primary">Search</button>
+      <input type="text" name="q" value="{{ query }}" class="form-control form-control-sm" placeholder="Search name or roll no..." aria-label="Search students">
+      <button type="submit" class="btn btn-sm btn-em-navy">Search</button>
+      {% if query %}<a href="{% url 'teachers:dashboard' %}" class="btn btn-sm btn-em-outline">Clear</a>{% endif %}
     </form>
   </div>
   <div class="table-responsive">
     <table class="table table-hover align-middle small mb-0">
-      <thead class="table-light">
-        <tr><th>Name</th><th>Roll No</th><th>Semester</th><th>Records</th><th>Avg Score (/20)</th><th>Attendance</th><th>Status</th></tr>
+      <thead>
+        <tr><th>Name</th><th>Roll No</th><th>Semester</th><th class="text-end">Records</th><th class="text-end">Avg Score (/20)</th><th class="text-end">Attendance</th><th>Status</th></tr>
       </thead>
       <tbody>
         {% for item in student_summaries %}
@@ -76,16 +105,26 @@
             <td class="fw-semibold">{{ item.student.full_name }}</td>
             <td>{{ item.student.roll_number }}</td>
             <td>Sem {{ item.student.semester }}</td>
-            <td>{{ item.records_count }}</td>
-            <td>{% if item.avg_score is not None %}{{ item.avg_score }}{% else %}—{% endif %}</td>
-            <td>{% if item.attendance_pct is not None %}{{ item.attendance_pct }}%{% else %}—{% endif %}</td>
+            <td class="text-end em-num">{{ item.records_count }}</td>
+            <td class="text-end em-num">{% if item.avg_score is not None %}{{ item.avg_score }}{% else %}—{% endif %}</td>
+            <td class="text-end em-num">{% if item.attendance_pct is not None %}{{ item.attendance_pct }}%{% else %}—{% endif %}</td>
             <td>
-              {% if item.is_at_risk %}<span class="badge bg-danger">At Risk</span>
-              {% else %}<span class="badge bg-success">On Track</span>{% endif %}
+              {% if item.is_at_risk %}
+                <span class="em-badge em-badge-danger"><i class="bi bi-exclamation-circle"></i>At Risk</span>
+              {% else %}
+                <span class="em-badge em-badge-success"><i class="bi bi-check2-circle"></i>On Track</span>
+              {% endif %}
             </td>
           </tr>
         {% empty %}
-          <tr><td colspan="7" class="text-center text-muted py-3">No matching students found.</td></tr>
+          <tr>
+            <td colspan="7">
+              <div class="em-empty-state py-4">
+                <div class="em-empty-icon"><i class="bi bi-search"></i></div>
+                <div class="fw-semibold">{% if query %}No matching students found for "{{ query }}"{% else %}No students found yet{% endif %}</div>
+              </div>
+            </td>
+          </tr>
         {% endfor %}
       </tbody>
     </table>
@@ -105,13 +144,17 @@
         datasets: [{
           label: 'Mean Score (/20)',
           data: {{ subject_avgs_json|safe }},
-          backgroundColor: '#3730a3',
-          borderRadius: 6
+          backgroundColor: ['#101d35', '#45b8f0', '#f5ad19', '#101d35'],
+          borderRadius: 8,
+          maxBarThickness: 54
         }]
       },
       options: {
         responsive: true,
-        scales: { y: { beginAtZero: true, max: 20 } },
+        scales: {
+          y: { beginAtZero: true, max: 20, grid: { color: '#eef2f7' } },
+          x: { grid: { display: false } }
+        },
         plugins: { legend: { display: false } }
       }
     });

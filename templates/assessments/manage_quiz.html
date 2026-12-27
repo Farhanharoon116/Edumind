@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Manage Quiz: {{ quiz.title }} — EduMind AI{% endblock %}
+{% block breadcrumb %}Manage Quiz{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <div class="mb-1"><span class="em-badge em-badge-info fw-semibold">{{ quiz.subject.code }}</span></div>
+    <h1 class="h3 fw-bold mb-0">{{ quiz.title }}</h1>
+    <div class="small text-secondary">{{ questions|length }} question(s) · {{ quiz.attempts.count }} attempt(s)</div>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'assessments:quiz_list' %}" class="btn btn-sm btn-em-outline">Back to Quizzes</a>
+    <button type="button" class="btn btn-sm btn-em-primary px-3" data-bs-toggle="modal" data-bs-target="#addQuestionModal">
+      <i class="bi bi-plus-lg me-1"></i>Add Question
+    </button>
+  </div>
+</div>
+
+<div class="em-card p-3 p-md-4">
+  {% for q in questions %}
+    <div class="border rounded-3 p-3 mb-3" style="background: var(--em-surface-muted);">
+      <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+        <div class="fw-semibold">{{ forloop.counter }}. {{ q.prompt }}</div>
+        <form method="post" action="{% url 'assessments:delete_question' q.id %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sm btn-link text-danger text-decoration-none p-0" aria-label="Delete question"><i class="bi bi-trash"></i></button>
+        </form>
+      </div>
+      <div class="row g-2 small mb-2">
+        {% for opt in q.options %}
+          <div class="col-md-6">
+            <div class="p-2 rounded border bg-white {% if forloop.counter0 == q.correct_index %}border-success text-success fw-semibold{% endif %}">
+              {% if forloop.counter0 == q.correct_index %}<i class="bi bi-check-circle-fill me-1"></i>{% endif %}{{ opt }}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+      {% if q.explanation %}<div class="small text-secondary"><strong>Explanation:</strong> {{ q.explanation }}</div>{% endif %}
+    </div>
+  {% empty %}
+    <div class="em-empty-state py-4">
+      <div class="em-empty-icon"><i class="bi bi-question-circle"></i></div>
+      <div class="fw-semibold">No questions added yet</div>
+      <div class="small mt-1 mb-3">Click below to add your first multiple-choice question.</div>
+      <button type="button" class="btn btn-sm btn-em-primary" data-bs-toggle="modal" data-bs-target="#addQuestionModal">
+        <i class="bi bi-plus-lg me-1"></i>Add Question
+      </button>
+    </div>
+  {% endfor %}
+</div>
+
+<!-- Add MCQ Question Modal -->
+<div class="modal fade" id="addQuestionModal" tabindex="-1" aria-labelledby="addQuestionModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 shadow-lg" style="border-radius: var(--em-radius-lg);">
+      <div class="modal-header border-bottom">
+        <h2 class="modal-title h5 fw-bold mb-0" id="addQuestionModalLabel">Add MCQ Question</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form method="post" data-loading>
+        {% csrf_token %}
+        <div class="modal-body p-4">
+          <div class="mb-3">
+            <label for="qPrompt" class="form-label">Question Prompt <span class="text-danger">*</span></label>
+            <textarea id="qPrompt" name="prompt" rows="2" class="form-control" required></textarea>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-6"><label class="form-label">Option 1 <span class="text-danger">*</span></label><input type="text" name="opt_0" class="form-control" required></div>
+            <div class="col-md-6"><label class="form-label">Option 2 <span class="text-danger">*</span></label><input type="text" name="opt_1" class="form-control" required></div>
+            <div class="col-md-6"><label class="form-label">Option 3 <span class="text-danger">*</span></label><input type="text" name="opt_2" class="form-control" required></div>
+            <div class="col-md-6"><label class="form-label">Option 4 <span class="text-danger">*</span></label><input type="text" name="opt_3" class="form-control" required></div>
+          </div>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label for="correctIdx" class="form-label">Correct Option <span class="text-danger">*</span></label>
+              <select id="correctIdx" name="correct_index" class="form-select">
+                <option value="0">Option 1</option>
+                <option value="1">Option 2</option>
+                <option value="2">Option 3</option>
+                <option value="3">Option 4</option>
+              </select>
+            </div>
+            <div class="col-md-8">
+              <label for="qExp" class="form-label">Explanation (Optional)</label>
+              <input id="qExp" type="text" name="explanation" class="form-control" placeholder="Why is this option correct?">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-top bg-light" style="border-bottom-left-radius: var(--em-radius-lg); border-bottom-right-radius: var(--em-radius-lg);">
+          <button type="button" class="btn btn-em-outline" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-em-primary px-4" data-loading-text="Adding...">Save Question</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

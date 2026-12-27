@@ -1,79 +1,79 @@
 {% extends "base.html" %}
 {% block title %}Personalized AI Learning Assistant — EduMind AI{% endblock %}
+{% block breadcrumb %}Learning Agent{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
   <div>
     <h1 class="h3 fw-bold mb-1">Personalized AI Learning Assistant</h1>
-    <div class="small text-muted">
-      Multi-tool <strong>Agentic AI</strong> using 5 student-scoped tools:
-      <code>get_student_data</code>, <code>predict_performance</code>, <code>identify_weak_topics</code>,
-      <code>generate_study_plan</code>, and <code>recommend_resources</code>.
+    <div class="small text-secondary">
+      Executes 5 safe, student-scoped tools: <code>get_student_data</code>, <code>predict_performance</code>,
+      <code>identify_weak_topics</code>, <code>generate_study_plan</code>, and <code>recommend_resources</code>.
     </div>
   </div>
+  <span class="em-badge em-badge-info"><i class="bi bi-robot"></i>Agentic AI</span>
 </div>
 
-<div class="card em-card p-4 mb-4">
-  <form method="post" id="agentForm">
+<div class="em-card p-4 mb-4">
+  <form method="post" id="agentForm" data-loading>
     {% csrf_token %}
-    <label class="form-label fw-semibold">Request academic analysis or a personalized roadmap</label>
-    <div class="input-group mb-2">
+    <label for="agentPrompt" class="form-label">What would you like your learning agent to do?</label>
+    <div class="input-group mb-3">
       <input type="text" name="prompt" id="agentPrompt" class="form-control" placeholder="e.g. Analyze my performance, create a 5-day study plan, and recommend resources" required>
-      <button type="submit" class="btn btn-indigo px-4" id="agentBtn"><i class="bi bi-robot me-1"></i>Run Agent</button>
+      <button type="submit" class="btn btn-em-primary px-4" data-loading-text="Running tools..."><i class="bi bi-robot me-1"></i>Run Agent</button>
     </div>
-    <div class="d-flex flex-wrap gap-2 small">
-      <button type="button" class="btn btn-outline-secondary btn-sm quick-prompt" data-text="Analyze my academic performance, predict my grade, and identify weak subjects.">Analyze Performance</button>
-      <button type="button" class="btn btn-outline-secondary btn-sm quick-prompt" data-text="Create a personalized 5-day study roadmap for my weakest subject and recommend resources.">Generate Study Roadmap</button>
-      <button type="button" class="btn btn-outline-secondary btn-sm quick-prompt" data-text="Recommend verified learning resources for the subjects where I need improvement.">Recommend Resources</button>
+    <div class="d-flex flex-wrap gap-2">
+      <button type="button" class="btn btn-sm btn-em-outline quick-prompt" data-text="Analyze my academic performance, predict my grade, and identify weak subjects.">Analyze Performance</button>
+      <button type="button" class="btn btn-sm btn-em-outline quick-prompt" data-text="Create a personalized 5-day study roadmap for my weakest subject and recommend resources.">Generate Study Roadmap</button>
+      <button type="button" class="btn btn-sm btn-em-outline quick-prompt" data-text="Recommend verified learning resources for the subjects where I need improvement.">Recommend Resources</button>
     </div>
   </form>
-  <div id="agentLoading" class="d-none text-muted small mt-3">
-    <div class="spinner-border spinner-border-sm text-primary me-1"></div>
-    Executing tools and analyzing your records...
-  </div>
 </div>
 
 {% if agent_output %}
-  <div class="card em-card p-4 mb-4">
+  <div class="em-card p-4 mb-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
       <h2 class="h6 fw-bold mb-0">Agent Final Response</h2>
-      <span class="badge {% if 'groq' in agent_output.execution_mode %}bg-success{% else %}bg-warning text-dark{% endif %}">
-        {{ agent_output.execution_mode }}
-      </span>
+      <div class="d-flex gap-2 align-items-center">
+        <span class="em-badge {% if agent_output.execution_mode == 'ai-tool-calling' %}em-badge-success{% else %}em-badge-info{% endif %}">
+          {% if agent_output.execution_mode == 'ai-tool-calling' %}Adaptive AI Agent{% else %}Structured Multi-Tool Workflow{% endif %}
+        </span>
+        <button type="button" class="btn btn-sm btn-em-outline" data-copy-target="#agentResponseText"><i class="bi bi-clipboard me-1"></i>Copy</button>
+      </div>
     </div>
-    <div class="small text-muted mb-3">{{ agent_output.mode_note }}</div>
-    <pre class="ai-output mb-3">{{ agent_output.response }}</pre>
+    <div class="small text-secondary mb-3">{{ agent_output.mode_note }}</div>
+    <pre class="ai-output mb-4" id="agentResponseText">{{ agent_output.response }}</pre>
 
     {% if agent_output.resources %}
-      <h3 class="h6 fw-bold mt-3 mb-2">Recommended Learning Resources (Curated)</h3>
-      <div class="row g-2 mb-3">
+      <h3 class="h6 fw-bold mb-2">Recommended Learning Resources (Curated)</h3>
+      <div class="row g-2 mb-4">
         {% for res in agent_output.resources %}
           <div class="col-md-6">
-            <div class="border rounded p-2 bg-light small h-100">
-              <div class="d-flex justify-content-between">
-                <span class="badge bg-primary-subtle text-primary">{{ res.subject_code }}</span>
-                <span class="text-muted">{{ res.type }}</span>
+            <div class="border rounded-3 p-3 h-100" style="background:var(--em-surface-muted);">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="em-badge em-badge-navy">{{ res.subject_code }}</span>
+                <span class="small text-secondary">{{ res.type }}</span>
               </div>
-              <a href="{{ res.url }}" target="_blank" rel="noopener noreferrer" class="fw-semibold d-block mt-1 text-decoration-none">{{ res.title }} <i class="bi bi-box-arrow-up-right small"></i></a>
-              <div class="text-muted">{{ res.focus }}</div>
+              <a href="{{ res.url }}" target="_blank" rel="noopener noreferrer" class="fw-semibold small d-block text-decoration-none">{{ res.title }} <i class="bi bi-box-arrow-up-right"></i></a>
+              <div class="small text-secondary mt-1">{{ res.focus }}</div>
             </div>
           </div>
         {% endfor %}
       </div>
     {% endif %}
 
-    <h3 class="h6 fw-bold mt-3 mb-2">Tool Execution Trace ({{ agent_output.trace|length }} tool calls)</h3>
+    <h3 class="h6 fw-bold mb-2">Tool Execution Trace ({{ agent_output.trace|length }} steps)</h3>
     <div class="accordion" id="toolTrace">
       {% for step in agent_output.trace %}
         <div class="accordion-item">
           <h2 class="accordion-header">
             <button class="accordion-button collapsed py-2 small" type="button" data-bs-toggle="collapse" data-bs-target="#step{{ step.step }}">
-              <span class="badge bg-{% if step.ok %}success{% else %}danger{% endif %} me-2">Step {{ step.step }}</span>
+              <span class="em-badge {% if step.ok %}em-badge-success{% else %}em-badge-danger{% endif %} me-2">Step {{ step.step }}</span>
               <code>{{ step.tool }}({{ step.arguments }})</code>
             </button>
           </h2>
           <div id="step{{ step.step }}" class="accordion-collapse collapse" data-bs-parent="#toolTrace">
-            <div class="accordion-body small"><pre class="mb-0" style="white-space: pre-wrap;">{{ step.result }}</pre></div>
+            <div class="accordion-body small"><pre class="mb-0" style="white-space:pre-wrap;">{{ step.result }}</pre></div>
           </div>
         </div>
       {% endfor %}
@@ -81,21 +81,24 @@
   </div>
 {% endif %}
 
-<div class="card em-card p-3">
-  <div class="d-flex justify-content-between align-items-center mb-2">
+<div class="em-card p-3 p-md-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
     <h2 class="h6 fw-bold mb-0">Previous Study Plans</h2>
-    <a href="{% url 'ai_services:study_plans' %}" class="small text-decoration-none">Open checklist view</a>
+    <a href="{% url 'ai_services:study_plans' %}" class="small fw-semibold text-decoration-none">Open checklist <i class="bi bi-arrow-right"></i></a>
   </div>
   {% for plan in plans %}
-    <div class="border rounded p-2 mb-2 small d-flex justify-content-between align-items-center">
+    <div class="border rounded-3 p-3 mb-2 d-flex justify-content-between align-items-center" style="background:var(--em-surface-muted);">
       <div>
-        <strong>{{ plan.title }}</strong>
-        <div class="text-muted">{{ plan.items.count }} tasks · {{ plan.created_at|date:"M d, Y H:i" }}</div>
+        <div class="fw-semibold small">{{ plan.title }}</div>
+        <div class="text-secondary small">{{ plan.items.count }} tasks · {{ plan.created_at|date:"M d, Y H:i" }}</div>
       </div>
-      <a href="{% url 'ai_services:study_plans' %}" class="btn btn-sm btn-outline-primary">View</a>
+      <a href="{% url 'ai_services:study_plans' %}" class="btn btn-sm btn-em-outline">View</a>
     </div>
   {% empty %}
-    <div class="small text-muted">No study plans generated yet. Run the agent above to create one!</div>
+    <div class="em-empty-state py-3">
+      <div class="em-empty-icon"><i class="bi bi-calendar2-check"></i></div>
+      <div class="small fw-semibold">No study plans generated yet</div>
+    </div>
   {% endfor %}
 </div>
 {% endblock %}
@@ -106,10 +109,6 @@
     btn.addEventListener('click', () => {
       document.getElementById('agentPrompt').value = btn.dataset.text;
     });
-  });
-  document.getElementById('agentForm').addEventListener('submit', () => {
-    document.getElementById('agentBtn').disabled = true;
-    document.getElementById('agentLoading').classList.remove('d-none');
   });
 </script>
 {% endblock %}

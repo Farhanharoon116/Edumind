@@ -55,6 +55,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "apps.academics.context_processors.notifications_context",
             ],
         },
     },
@@ -70,6 +71,19 @@ DATABASES = {
 }
 
 AUTH_USER_MODEL = "accounts.User"
+
+# Use faster salted PBKDF2 iterations in local dev so login is instant (< 0.3s)
+# Keep default PBKDF2PasswordHasher as fallback so existing hashes still verify.
+PASSWORD_HASHERS = (
+    [
+        "config.hashers.DevPBKDF2PasswordHasher",
+        "django.contrib.auth.hashers.PBKDF2PasswordHasher",
+    ]
+    if DEBUG
+    else [
+        "django.contrib.auth.hashers.PBKDF2PasswordHasher",
+    ]
+)
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},

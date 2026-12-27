@@ -1,97 +1,162 @@
 {% extends "base.html" %}
 {% block title %}Student Dashboard — EduMind AI{% endblock %}
+{% block breadcrumb %}Student Dashboard{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
   <div>
-    <h1 class="h3 fw-bold mb-1">Welcome, {{ student.full_name }}</h1>
-    <div class="text-muted small">{{ student.program }} · Roll No: <strong>{{ student.roll_number }}</strong> · Semester {{ student.semester }}</div>
+    <h1 class="h3 fw-bold mb-1">Welcome back, {{ student.full_name }}</h1>
+    <div class="small text-secondary">{{ student.program }} · Roll No: <strong>{{ student.roll_number }}</strong> · Semester {{ student.semester }}</div>
   </div>
-  <div class="d-flex gap-2 mt-2 mt-md-0">
-    <a href="{% url 'ai_services:ml_predict' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-cpu me-1"></i>Predict Score</a>
-    <a href="{% url 'ai_services:agent_chat' %}" class="btn btn-indigo btn-sm"><i class="bi bi-robot me-1"></i>Ask AI Agent</a>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'ai_services:ml_predict' %}" class="btn btn-sm btn-em-outline"><i class="bi bi-cpu me-1"></i>Predict Performance</a>
+    <a href="{% url 'ai_services:agent_chat' %}" class="btn btn-sm btn-em-primary"><i class="bi bi-robot me-1"></i>Ask Learning Agent</a>
   </div>
 </div>
 
 <!-- KPI Row -->
 <div class="row g-3 mb-4">
   <div class="col-6 col-xl-3">
-    <div class="card em-card p-3 h-100">
-      <div class="em-kpi-label">Average Score</div>
-      <div class="em-kpi-value">{{ metrics.avg_score_20 }}<span class="fs-6 text-muted">/20</span></div>
-      <div class="small text-muted">{{ metrics.subjects_count }} subject(s)</div>
+    <div class="em-card em-card-hover em-kpi-card">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="em-kpi-label">Average Score</span>
+        <span class="em-kpi-icon em-kpi-icon-amber"><i class="bi bi-award"></i></span>
+      </div>
+      <div class="em-kpi-value">{{ metrics.avg_score_20 }}<span class="fs-6 text-secondary fw-medium">/20</span></div>
+      <div class="small text-secondary mt-1">{{ metrics.subjects_count }} enrolled subject(s)</div>
     </div>
   </div>
   <div class="col-6 col-xl-3">
-    <div class="card em-card p-3 h-100">
-      <div class="em-kpi-label">Attendance</div>
+    <div class="em-card em-card-hover em-kpi-card">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="em-kpi-label">Attendance</span>
+        <span class="em-kpi-icon em-kpi-icon-blue"><i class="bi bi-calendar-check"></i></span>
+      </div>
       <div class="em-kpi-value">{% if metrics.attendance_pct is not None %}{{ metrics.attendance_pct }}%{% else %}—{% endif %}</div>
-      <div class="small text-muted">{{ metrics.absences }} absence(s)</div>
+      <div class="small text-secondary mt-1">{{ metrics.absences }} recorded absence(s)</div>
     </div>
   </div>
   <div class="col-6 col-xl-3">
-    <div class="card em-card p-3 h-100">
-      <div class="em-kpi-label">Assignments Avg</div>
+    <div class="em-card em-card-hover em-kpi-card">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="em-kpi-label">Assignments Avg</span>
+        <span class="em-kpi-icon em-kpi-icon-navy"><i class="bi bi-journal-check"></i></span>
+      </div>
       <div class="em-kpi-value">{% if metrics.assignment_avg_pct is not None %}{{ metrics.assignment_avg_pct }}%{% else %}—{% endif %}</div>
-      <div class="small text-muted">Quiz Avg: {% if metrics.quiz_avg_pct is not None %}{{ metrics.quiz_avg_pct }}%{% else %}—{% endif %}</div>
+      <div class="small text-secondary mt-1">Quiz Avg: {% if metrics.quiz_avg_pct is not None %}{{ metrics.quiz_avg_pct }}%{% else %}—{% endif %}</div>
     </div>
   </div>
   <div class="col-6 col-xl-3">
-    <div class="card em-card p-3 h-100">
-      <div class="em-kpi-label">ML Predicted G3</div>
+    <div class="em-card em-card-hover em-kpi-card">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="em-kpi-label">ML Predicted G3</span>
+        <span class="em-kpi-icon {% if live_prediction and live_prediction.classification.is_at_risk %}em-kpi-icon-red{% else %}em-kpi-icon-green{% endif %}"><i class="bi bi-graph-up-arrow"></i></span>
+      </div>
       {% if live_prediction and live_prediction.regression.ok %}
-        <div class="em-kpi-value text-primary">{{ live_prediction.regression.predicted_score }}<span class="fs-6 text-muted">/20</span></div>
-        <div class="small">
+        <div class="em-kpi-value">{{ live_prediction.regression.predicted_score }}<span class="fs-6 text-secondary fw-medium">/20</span></div>
+        <div class="mt-1">
           {% if live_prediction.classification.is_at_risk %}
-            <span class="badge bg-danger">At Risk</span>
+            <span class="em-badge em-badge-danger"><i class="bi bi-exclamation-triangle"></i>At Risk</span>
           {% else %}
-            <span class="badge bg-success">{{ live_prediction.classification.predicted_class }}</span>
+            <span class="em-badge em-badge-success"><i class="bi bi-check-circle"></i>{{ live_prediction.classification.predicted_class }}</span>
           {% endif %}
         </div>
       {% else %}
-        <div class="em-kpi-value text-muted">—</div>
-        <div class="small text-muted">Add records to predict</div>
+        <div class="em-kpi-value text-secondary">—</div>
+        <div class="small mt-1"><a href="{% url 'ai_services:ml_predict' %}" class="text-decoration-none fw-semibold">Run prediction &rarr;</a></div>
       {% endif %}
     </div>
   </div>
 </div>
 
-<!-- Chart + Subject Grades -->
+<!-- Today's Scheduled Classes -->
+<div class="em-card p-3 p-md-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h2 class="h6 fw-bold mb-0"><i class="bi bi-calendar-event me-1 text-primary"></i>Today's Classes ({{ today_display }})</h2>
+    </div>
+    <a href="{% url 'students:attendance' %}" class="small fw-semibold text-decoration-none">View detailed attendance <i class="bi bi-arrow-right"></i></a>
+  </div>
+  {% if today_schedules %}
+    <div class="row g-3">
+      {% for sched in today_schedules %}
+        <div class="col-md-6 col-xl-4">
+          <div class="border rounded-3 p-3 h-100 {% if sched.is_live_flag %}border-success bg-light{% endif %}">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="em-badge em-badge-info fw-bold">{{ sched.subject.code }}</span>
+              {% if sched.is_live_flag %}
+                <span class="em-badge em-badge-success"><i class="bi bi-broadcast"></i>Happening Now</span>
+              {% else %}
+                <span class="em-badge em-badge-navy">Today</span>
+              {% endif %}
+            </div>
+            <div class="fw-semibold">{{ sched.subject.title }}</div>
+            <div class="small text-secondary mt-1">
+              <i class="bi bi-clock me-1"></i>{{ sched.start_time|time:"g:i A" }} – {{ sched.end_time|time:"g:i A" }}
+              {% if sched.room %} · <i class="bi bi-geo-alt me-1"></i>{{ sched.room }}{% endif %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="small text-secondary">No classes scheduled for today across your enrolled courses.</div>
+  {% endif %}
+</div>
+
+<!-- Chart + Academic Records -->
 <div class="row g-3 mb-4">
   <div class="col-lg-5">
-    <div class="card em-card p-3 h-100">
-      <h2 class="h6 fw-bold mb-3">Subject-Wise Grades (0–20 Scale)</h2>
+    <div class="em-card p-3 p-md-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0">Subject-Wise Grades (0–20)</h2>
+        <span class="em-badge em-badge-info">Live DB</span>
+      </div>
       {% if records %}
-        <canvas id="studentGradesChart" height="220"></canvas>
+        <canvas id="studentGradesChart" height="225"></canvas>
       {% else %}
-        <p class="text-muted small mb-0">No academic records yet. Ask your teacher to add grades.</p>
+        <div class="em-empty-state">
+          <div class="em-empty-icon"><i class="bi bi-bar-chart"></i></div>
+          <div class="fw-semibold">No academic records yet</div>
+          <div class="small mt-1">Your subject performance chart will appear once your teacher adds grades.</div>
+        </div>
       {% endif %}
     </div>
   </div>
   <div class="col-lg-7">
-    <div class="card em-card p-3 h-100">
+    <div class="em-card p-3 p-md-4 h-100">
       <h2 class="h6 fw-bold mb-3">Academic Records</h2>
       <div class="table-responsive">
         <table class="table table-hover align-middle small mb-0">
-          <thead class="table-light">
-            <tr><th>Subject</th><th>Term</th><th>G1</th><th>G2</th><th>G3</th><th>Grade</th><th>Status</th></tr>
+          <thead>
+            <tr><th>Subject</th><th>Term</th><th class="text-end">G1</th><th class="text-end">G2</th><th class="text-end">G3</th><th>Grade</th><th>Status</th></tr>
           </thead>
           <tbody>
             {% for r in records %}
               <tr>
-                <td><strong>{{ r.subject.code }}</strong><div class="text-muted">{{ r.subject.title }}</div></td>
+                <td><strong class="d-block">{{ r.subject.code }}</strong><span class="text-secondary">{{ r.subject.title }}</span></td>
                 <td>{{ r.term }}</td>
-                <td>{{ r.g1_score }}</td>
-                <td>{{ r.g2_score }}</td>
-                <td>{{ r.g3_score|default:"—" }}</td>
-                <td><span class="badge bg-primary">{{ r.letter_grade }}</span></td>
+                <td class="text-end em-num">{{ r.g1_score }}</td>
+                <td class="text-end em-num">{{ r.g2_score }}</td>
+                <td class="text-end em-num">{{ r.g3_score|default:"—" }}</td>
+                <td><span class="em-badge em-badge-navy">{{ r.letter_grade }}</span></td>
                 <td>
-                  {% if r.is_at_risk %}<span class="badge bg-danger-subtle text-danger">Needs Focus</span>
-                  {% else %}<span class="badge bg-success-subtle text-success">On Track</span>{% endif %}
+                  {% if r.is_at_risk %}
+                    <span class="em-badge em-badge-danger"><i class="bi bi-exclamation-circle"></i>Needs Focus</span>
+                  {% else %}
+                    <span class="em-badge em-badge-success"><i class="bi bi-check2-circle"></i>On Track</span>
+                  {% endif %}
                 </td>
               </tr>
             {% empty %}
-              <tr><td colspan="7" class="text-center text-muted py-3">No grades recorded yet.</td></tr>
+              <tr>
+                <td colspan="7">
+                  <div class="em-empty-state py-4">
+                    <div class="em-empty-icon"><i class="bi bi-journal-x"></i></div>
+                    <div class="fw-semibold">No grades recorded yet</div>
+                  </div>
+                </td>
+              </tr>
             {% endfor %}
           </tbody>
         </table>
@@ -100,39 +165,51 @@
   </div>
 </div>
 
-<!-- Study Plans + Recent Activity -->
+<!-- Study Plans + Recent AI Resources -->
 <div class="row g-3">
   <div class="col-lg-6">
-    <div class="card em-card p-3 h-100">
-      <div class="d-flex justify-content-between align-items-center mb-2">
-        <h2 class="h6 fw-bold mb-0">AI Study Recommendations</h2>
-        <a href="{% url 'ai_services:study_plans' %}" class="small text-decoration-none">View all</a>
+    <div class="em-card p-3 p-md-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0">Personalized Study Plans</h2>
+        <a href="{% url 'ai_services:study_plans' %}" class="small fw-semibold text-decoration-none">View all <i class="bi bi-arrow-right"></i></a>
       </div>
       {% for plan in study_plans %}
-        <div class="border rounded p-2 mb-2 bg-light">
-          <div class="fw-semibold small">{{ plan.title }}</div>
-          <div class="text-muted small">{{ plan.items.count }} scheduled task(s)</div>
+        <div class="p-3 rounded-3 mb-2 border" style="background:var(--em-surface-muted); border-color:var(--em-border)!important;">
+          <div class="d-flex justify-content-between align-items-center">
+            <div class="fw-semibold small">{{ plan.title }}</div>
+            <span class="em-badge em-badge-info">{{ plan.items.count }} tasks</span>
+          </div>
+          <div class="small text-secondary mt-1">{{ plan.goal|truncatechars:85 }}</div>
         </div>
       {% empty %}
-        <p class="small text-muted mb-2">No study plans yet.</p>
-        <a href="{% url 'ai_services:agent_chat' %}" class="btn btn-sm btn-outline-primary">Generate with AI Agent</a>
+        <div class="em-empty-state py-3">
+          <div class="em-empty-icon"><i class="bi bi-calendar2-check"></i></div>
+          <div class="fw-semibold small">Your personalized study plans will appear here</div>
+          <a href="{% url 'ai_services:agent_chat' %}" class="btn btn-sm btn-em-primary mt-2">Generate with AI Agent</a>
+        </div>
       {% endfor %}
     </div>
   </div>
   <div class="col-lg-6">
-    <div class="card em-card p-3 h-100">
-      <div class="d-flex justify-content-between align-items-center mb-2">
-        <h2 class="h6 fw-bold mb-0">Recent AI-Generated Resources</h2>
-        <a href="{% url 'ai_services:genai_content' %}" class="small text-decoration-none">Generate new</a>
+    <div class="em-card p-3 p-md-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0">Recent AI Study Resources</h2>
+        <a href="{% url 'ai_services:genai_content' %}" class="small fw-semibold text-decoration-none">Open Assistant <i class="bi bi-arrow-right"></i></a>
       </div>
       <ul class="list-group list-group-flush small">
         {% for res in ai_resources %}
-          <li class="list-group-item px-0 d-flex justify-content-between">
-            <span><strong>{{ res.get_resource_type_display }}:</strong> {{ res.topic }}</span>
-            <span class="text-muted">{{ res.created_at|date:"M d" }}</span>
+          <li class="list-group-item px-0 d-flex justify-content-between align-items-center border-light">
+            <span><span class="em-badge em-badge-warning me-1">{{ res.get_resource_type_display }}</span> {{ res.topic|truncatechars:42 }}</span>
+            <span class="text-secondary">{{ res.created_at|date:"M d" }}</span>
           </li>
         {% empty %}
-          <li class="list-group-item px-0 text-muted">No AI study resources saved yet.</li>
+          <li class="list-group-item px-0 border-0">
+            <div class="em-empty-state py-3">
+              <div class="em-empty-icon"><i class="bi bi-stars"></i></div>
+              <div class="fw-semibold small">No AI study resources saved yet</div>
+              <a href="{% url 'ai_services:genai_content' %}" class="btn btn-sm btn-em-outline mt-2">Generate Notes or MCQs</a>
+            </div>
+          </li>
         {% endfor %}
       </ul>
     </div>
@@ -152,13 +229,17 @@
         datasets: [{
           label: 'Score (/20)',
           data: {{ chart_scores_json|safe }},
-          backgroundColor: '#4f46e5',
-          borderRadius: 6
+          backgroundColor: ['#45b8f0', '#f5ad19', '#101d35', '#45b8f0', '#f5ad19'],
+          borderRadius: 8,
+          maxBarThickness: 54
         }]
       },
       options: {
         responsive: true,
-        scales: { y: { beginAtZero: true, max: 20 } },
+        scales: {
+          y: { beginAtZero: true, max: 20, grid: { color: '#eef2f7' } },
+          x: { grid: { display: false } }
+        },
         plugins: { legend: { display: false } }
       }
     });

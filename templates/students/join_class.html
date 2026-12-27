@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Join a Class — EduMind AI{% endblock %}
+{% block breadcrumb %}Join a Class{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h1 class="h3 fw-bold mb-1">Join a Class</h1>
+  <div class="small text-secondary">Enter a class joining code shared by your teacher to submit an enrollment request, or respond to incoming invitations.</div>
+</div>
+
+<div class="row g-4 mb-4">
+  <!-- Enter Join Code -->
+  <div class="col-lg-6">
+    <div class="em-card p-4 h-100">
+      <h2 class="h6 fw-bold mb-3"><i class="bi bi-key me-1 text-primary"></i>Enter Joining Code</h2>
+      {% if error %}
+        <div class="alert alert-danger py-2 small" role="alert">{{ error }}</div>
+      {% endif %}
+
+      <form method="post" data-loading>
+        {% csrf_token %}
+        <input type="hidden" name="action" value="lookup">
+        <div class="mb-3">
+          <label for="joinCodeInput" class="form-label">Class Joining Code <span class="text-danger">*</span></label>
+          <input type="text" id="joinCodeInput" name="join_code" class="form-control text-uppercase fw-semibold" style="letter-spacing:0.12em;" maxlength="16" placeholder="e.g. 6KP79TQN" value="{{ preview_subject.join_code|default:'' }}" required>
+        </div>
+        <button type="submit" class="btn btn-em-navy w-100" data-loading-text="Checking code...">Verify Joining Code</button>
+      </form>
+
+      {% if preview_subject %}
+        <div class="mt-4 p-3 rounded-3 border border-primary bg-light">
+          <div class="small text-uppercase fw-bold text-primary mb-1">Class Found — Confirm Request</div>
+          <div class="fw-bold">{{ preview_subject.code }} — {{ preview_subject.title }}</div>
+          <div class="small text-secondary mb-3">
+            Teacher: <strong>{% if preview_subject.teacher %}{{ preview_subject.teacher.full_name }}{% else %}Assigned Instructor{% endif %}</strong> ·
+            {{ preview_subject.credit_hours }} credit hour(s)
+          </div>
+          <form method="post" data-loading>
+            {% csrf_token %}
+            <input type="hidden" name="action" value="confirm">
+            <input type="hidden" name="join_code" value="{{ preview_subject.join_code }}">
+            <button type="submit" class="btn btn-em-primary w-100" data-loading-text="Sending request...">
+              <i class="bi bi-send me-1"></i>Send Enrollment Request
+            </button>
+          </form>
+          <div class="small text-secondary mt-2">
+            Your teacher must approve the request before you are enrolled.
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Incoming Teacher Invitations -->
+  <div class="col-lg-6">
+    <div class="em-card p-4 h-100">
+      <h2 class="h6 fw-bold mb-3"><i class="bi bi-envelope-paper me-1 text-warning"></i>Incoming Class Invitations</h2>
+      {% for inv in incoming_invites %}
+        <div class="border rounded-3 p-3 mb-2" style="background:var(--em-surface-muted);">
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <div>
+              <div class="fw-bold small">{{ inv.subject.code }} — {{ inv.subject.title }}</div>
+              <div class="small text-secondary">
+                From: {% if inv.subject.teacher %}{{ inv.subject.teacher.full_name }}{% else %}Instructor{% endif %} ·
+                {{ inv.created_at|date:"M d, Y" }}
+              </div>
+            </div>
+            {% if inv.status == 'pending' %}
+              <span class="em-badge em-badge-warning">Pending</span>
+            {% elif inv.status == 'approved' %}
+              <span class="em-badge em-badge-success">Joined</span>
+            {% else %}
+              <span class="em-badge em-badge-danger">{{ inv.get_status_display }}</span>
+            {% endif %}
+          </div>
+          {% if inv.status == 'pending' %}
+            <div class="d-flex gap-2 mt-3">
+              <form method="post" action="{% url 'students:respond_invitation' inv.id 'approve' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-success"><i class="bi bi-check-lg me-1"></i>Accept &amp; Join</button>
+              </form>
+              <form method="post" action="{% url 'students:respond_invitation' inv.id 'reject' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-em-outline text-danger">Decline</button>
+              </form>
+            </div>
+          {% endif %}
+        </div>
+      {% empty %}
+        <div class="em-empty-state py-4">
+          <div class="em-empty-icon"><i class="bi bi-envelope-open"></i></div>
+          <div class="small fw-semibold">No class invitations yet</div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- Outgoing Join Requests History -->
+<div class="em-card p-3 p-md-4">
+  <h2 class="h6 fw-bold mb-3">My Join Code Requests</h2>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle small mb-0">
+      <thead><tr><th>Class</th><th>Teacher</th><th>Requested On</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+      <tbody>
+        {% for req in my_requests %}
+          <tr>
+            <td><strong>{{ req.subject.code }}</strong> — {{ req.subject.title }}</td>
+            <td>{% if req.subject.teacher %}{{ req.subject.teacher.full_name }}{% else %}—{% endif %}</td>
+            <td>{{ req.created_at|date:"M d, Y H:i" }}</td>
+            <td>
+              {% if req.status == 'pending' %}<span class="em-badge em-badge-warning">Pending</span>
+              {% elif req.status == 'approved' %}<span class="em-badge em-badge-success">Approved</span>
+              {% elif req.status == 'rejected' %}<span class="em-badge em-badge-danger">Rejected</span>
+              {% else %}<span class="em-badge em-badge-navy">Cancelled</span>{% endif %}
+            </td>
+            <td class="text-end">
+              {% if req.status == 'pending' %}
+                <form method="post" action="{% url 'students:respond_invitation' req.id 'cancel' %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-em-outline">Cancel</button>
+                </form>
+              {% else %}
+                <span class="text-secondary">—</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5"><div class="em-empty-state py-3"><div class="small fw-semibold">You haven't submitted any join requests yet.</div></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

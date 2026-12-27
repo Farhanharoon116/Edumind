@@ -1,30 +1,486 @@
-{% extends "base.html" %}
-{% block title %}EduMind AI — Smart Education Platform{% endblock %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduMind AI — Your Personal AI-Powered Learning Companion</title>
+  <meta name="description" content="Understand your academic performance, predict outcomes with ML, generate study material with our AI Learning Assistant, and build personalized roadmaps with an Agentic AI tutor.">
+  <meta property="og:title" content="EduMind AI — AI-Powered Smart Education Platform">
+  <meta property="og:description" content="Unifying EDA, Machine Learning, Deep Learning, Generative AI, and Agentic AI in one modern learning platform.">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23F5AD19'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Inter,sans-serif' font-weight='800' font-size='18' fill='%23101D35'%3EE%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{% static 'css/design-system.css' %}" rel="stylesheet">
+  <link href="{% static 'css/landing.css' %}" rel="stylesheet">
+</head>
+<body class="lp-body">
 
-{% block content %}
-<div class="py-5">
-  <div class="row align-items-center g-5">
-    <div class="col-lg-6">
-      <span class="badge bg-primary bg-opacity-10 text-primary mb-3 px-3 py-2">SMIT Final Examination Project</span>
-      <h1 class="display-5 fw-bold mb-3">AI-Powered Smart Education Platform</h1>
-      <p class="lead text-muted mb-4">
-        EduMind AI unites Exploratory Data Analysis, Machine Learning, Deep Learning, Generative AI,
-        Agentic AI, and Django into one clean academic workspace for students and teachers.
-      </p>
-      <div class="d-flex flex-wrap gap-2">
-        <a href="{% url 'accounts:login' %}" class="btn btn-indigo btn-lg px-4">Sign In</a>
-        <a href="{% url 'accounts:register_student' %}" class="btn btn-outline-primary btn-lg px-4">Join as Student</a>
-        <a href="{% url 'accounts:register_teacher' %}" class="btn btn-outline-secondary btn-lg px-4">Join as Teacher</a>
+  <!-- SECTION 1: Sticky Navbar -->
+  <nav class="navbar navbar-expand-lg lp-nav" aria-label="Primary Navigation">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2 text-white fw-bold" href="#home">
+        <span class="em-brand-mark" aria-hidden="true">E</span>
+        <span>EduMind AI</span>
+      </a>
+      <button class="navbar-toggler border-secondary text-white" type="button" data-bs-toggle="collapse" data-bs-target="#lpNavbar" aria-controls="lpNavbar" aria-expanded="false" aria-label="Toggle navigation">
+        <i class="bi bi-list fs-4"></i>
+      </button>
+      <div class="collapse navbar-collapse" id="lpNavbar">
+        <ul class="navbar-nav mx-auto gap-lg-3 my-2 my-lg-0">
+          <li class="nav-item"><a class="nav-link active" href="#home">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
+          <li class="nav-item"><a class="nav-link" href="#showcase">Showcase</a></li>
+          <li class="nav-item"><a class="nav-link" href="#how-it-works">How It Works</a></li>
+          <li class="nav-item"><a class="nav-link" href="#agentic">AI Agent</a></li>
+        </ul>
+        <div class="d-flex gap-2">
+          <a href="{% url 'accounts:login' %}" class="lp-btn-ghost py-2 px-3 small">Log In</a>
+          <a href="{% url 'accounts:register_student' %}" class="lp-btn-amber py-2 px-3 small">Get Started <i class="bi bi-arrow-right"></i></a>
+        </div>
       </div>
     </div>
-    <div class="col-lg-6">
-      <div class="row g-3">
-        <div class="col-6"><div class="card em-card p-3"><i class="bi bi-bar-chart-line fs-3 text-primary mb-2"></i><h6 class="fw-bold mb-1">EDA Insights</h6><p class="small text-muted mb-0">UCI Student Performance analytics &amp; 8 verified charts.</p></div></div>
-        <div class="col-6"><div class="card em-card p-3"><i class="bi bi-cpu fs-3 text-indigo mb-2"></i><h6 class="fw-bold mb-1">ML Prediction</h6><p class="small text-muted mb-0">Score regression (R² 0.80) &amp; 3-class risk classification.</p></div></div>
-        <div class="col-6"><div class="card em-card p-3"><i class="bi bi-image fs-3 text-success mb-2"></i><h6 class="fw-bold mb-1">DL Digit CNN</h6><p class="small text-muted mb-0">MNIST Keras CNN achieving 98.92% test accuracy.</p></div></div>
-        <div class="col-6"><div class="card em-card p-3"><i class="bi bi-robot fs-3 text-warning mb-2"></i><h6 class="fw-bold mb-1">GenAI &amp; Agent</h6><p class="small text-muted mb-0">Notes, MCQs &amp; tool-calling personalized study plans.</p></div></div>
+  </nav>
+
+  <!-- SECTION 2: Hero (Deep Navy Blueprint Grid + Floating Dashboard Preview) -->
+  <header id="home" class="lp-hero-bg py-5">
+    <div class="container py-lg-5">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-6">
+          <span class="lp-pill mb-4">
+            <i class="bi bi-shield-check"></i>Built for AI &amp; Data Science Education
+          </span>
+          <h1 class="lp-headline mb-4">
+            Your Personal<br>
+            AI-Powered Learning<br>
+            <span class="lp-headline-accent">Companion.<span class="lp-headline-underline" aria-hidden="true"></span></span>
+          </h1>
+          <p class="lp-sub mb-4">
+            Understand your academic performance, discover your learning gaps and build a smarter path towards academic success — powered by EDA, Machine Learning, Deep Learning, Generative AI, and an Agentic AI tutor.
+          </p>
+          <div class="d-flex flex-wrap gap-3 mb-5">
+            <a href="{% url 'accounts:register_student' %}" class="lp-btn-amber">Get Started <i class="bi bi-arrow-right"></i></a>
+            <a href="#features" class="lp-btn-ghost">Explore Features</a>
+          </div>
+
+          <!-- Platform Modules Row (No fake user counts or metrics) -->
+          <div class="border-top border-secondary border-opacity-25 pt-4 d-flex flex-wrap gap-4">
+            <div>
+              <div class="fw-bold text-white fs-4 em-num">6</div>
+              <div class="small" style="color:#94a3b8;">Integrated AI &amp; Web Modules</div>
+            </div>
+            <div>
+              <div class="fw-bold text-white fs-4 em-num">5</div>
+              <div class="small" style="color:#94a3b8;">Real Agentic Python Tools</div>
+            </div>
+            <div>
+              <div class="fw-bold text-white fs-4 em-num">2</div>
+              <div class="small" style="color:#94a3b8;">Role-Protected Portals</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating Product Preview Card (HTML/CSS Mockup of Real Dashboard) -->
+        <div class="col-lg-6">
+          <div class="lp-preview-wrap mx-auto" style="max-width: 500px;">
+            <div class="lp-float-badge">
+              <i class="bi bi-graph-up-arrow text-info me-1"></i>ML Predictor · Active
+            </div>
+
+            <div class="lp-preview-card" role="img" aria-label="Preview of the EduMind AI student performance dashboard">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="d-flex align-items-center gap-2">
+                  <span class="em-brand-mark" style="width:28px;height:28px;font-size:0.85rem;">E</span>
+                  <span class="fw-bold small">EduMind AI · Student View</span>
+                </div>
+                <span class="em-badge em-badge-warning" style="font-size:0.65rem;">PREVIEW</span>
+              </div>
+
+              <div class="row g-2 mb-3">
+                <div class="col-4">
+                  <div class="lp-mini-kpi">
+                    <div class="lp-mini-kpi-label">Avg Score</div>
+                    <div class="lp-mini-kpi-val" style="color:#d97706;">15.7/20</div>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="lp-mini-kpi">
+                    <div class="lp-mini-kpi-label">Attendance</div>
+                    <div class="lp-mini-kpi-val" style="color:#101d35;">92%</div>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="lp-mini-kpi">
+                    <div class="lp-mini-kpi-label">Predicted</div>
+                    <div class="lp-mini-kpi-val" style="color:#1d90c8;">16.1</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="lp-bars" aria-hidden="true">
+                <div class="lp-bar" style="height:42%;"></div>
+                <div class="lp-bar" style="height:56%;"></div>
+                <div class="lp-bar blue" style="height:64%;"></div>
+                <div class="lp-bar" style="height:48%;"></div>
+                <div class="lp-bar blue" style="height:78%;"></div>
+                <div class="lp-bar blue" style="height:86%;"></div>
+                <div class="lp-bar" style="height:70%;"></div>
+                <div class="lp-bar amber" style="height:94%;"></div>
+              </div>
+              <div class="d-flex justify-content-between text-muted mt-1 mb-3" style="font-size:0.68rem;">
+                <span>Subject-wise progress (0–20 scale)</span>
+                <span>Sample layout</span>
+              </div>
+
+              <div class="d-flex flex-column gap-2 small">
+                <div class="d-flex justify-content-between align-items-center p-2 rounded-3" style="background:#f5f7fb;">
+                  <span class="fw-semibold">AI-301 · Machine Learning</span>
+                  <span class="em-badge em-badge-success">On Track</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center p-2 rounded-3" style="background:#f5f7fb;">
+                  <span class="fw-semibold">AI-302 · Deep Learning</span>
+                  <span class="em-badge em-badge-info">CNN Ready</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="lp-float-toast">
+              <span class="lp-toast-icon"><i class="bi bi-robot"></i></span>
+              <div>
+                <div class="fw-bold" style="font-size:0.78rem;">Study plan generated</div>
+                <div class="text-muted" style="font-size:0.7rem;">5-day roadmap saved via AI Agent</div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
+    </div>
+  </header>
+
+  <!-- Ticker Marquee -->
+  <div class="lp-ticker" aria-hidden="true">
+    <div class="lp-ticker-track">
+      <span class="lp-ticker-item"><span class="lp-ticker-dot">✦</span>EDA Performance Analytics</span>
+      <span class="lp-ticker-item"><span class="lp-ticker-dot">✦</span>ML Regression &amp; Risk Classification</span>
+      <span class="lp-ticker-item"><span class="lp-ticker-dot">✦</span>MNIST Handwritten Digit CNN</span>
+      <span class="lp-ticker-item"><span class="lp-ticker-dot">✦</span>AI Study Notes &amp; MCQs</span>
+      <span class="lp-ticker-item"><span class="lp-ticker-dot">✦</span>Concept Explainer &amp; Summarizer</span>
+      <span class="lp-ticker-item"><span class="lp-ticker-dot">✦</span>5-Tool Agentic AI Tutor</span>
+      <span class="lp-ticker-item"><span class="lp-ticker-dot">✦</span>Persistent Study Roadmaps</span>
+      <span class="lp-ticker-item"><span class="lp-ticker-dot">✦</span>Teacher At-Risk Monitoring</span>
+      <!-- Duplicate track for seamless loop -->
+      <span class="lp-ticker-item"><span class="lp-ticker-dot">✦</span>EDA Performance Analytics</span>
+      <span class="lp-ticker-item"><span class="lp-ticker-dot">✦</span>ML Regression &amp; Risk Classification</span>
+      <span class="lp-ticker-item"><span class="lp-ticker-dot">✦</span>MNIST Handwritten Digit CNN</span>
+      <span class="lp-ticker-item"><span class="lp-ticker-dot">✦</span>AI Study Notes &amp; MCQs</span>
+      <span class="lp-ticker-item"><span class="lp-ticker-dot">✦</span>Concept Explainer &amp; Summarizer</span>
+      <span class="lp-ticker-item"><span class="lp-ticker-dot">✦</span>5-Tool Agentic AI Tutor</span>
+      <span class="lp-ticker-item"><span class="lp-ticker-dot">✦</span>Persistent Study Roadmaps</span>
+      <span class="lp-ticker-item"><span class="lp-ticker-dot">✦</span>Teacher At-Risk Monitoring</span>
     </div>
   </div>
-</div>
-{% endblock %}
+
+  <!-- SECTION 3: Problem & Solution Storytelling -->
+  <section id="about" class="lp-section lp-section-dark">
+    <div class="container">
+      <div class="row justify-content-center text-center mb-5 lp-reveal">
+        <div class="col-lg-8">
+          <div class="lp-eyebrow">Why EduMind AI</div>
+          <h2 class="lp-section-title">Every student learns differently.<br>Traditional education often treats everyone the same.</h2>
+          <p style="color:#94a3b8;">EduMind AI connects real academic records, trained predictive models, and tool-calling AI assistance so both learners and educators act early.</p>
+        </div>
+      </div>
+
+      <div class="row g-3 lp-reveal">
+        <div class="col-md-6 col-lg-3">
+          <div class="lp-dark-card">
+            <div class="lp-icon-box lp-icon-amber"><i class="bi bi-eye-slash"></i></div>
+            <h3 class="h6 fw-bold text-white">Hidden learning gaps</h3>
+            <p class="small mb-0" style="color:#94a3b8;">Students often discover weak subjects only after final exams instead of weeks earlier.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="lp-dark-card">
+            <div class="lp-icon-box lp-icon-blue"><i class="bi bi-people"></i></div>
+            <h3 class="h6 fw-bold text-white">Manual monitoring</h3>
+            <p class="small mb-0" style="color:#94a3b8;">Teachers struggle to track attendance drops, grades, and at-risk learners across classes.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="lp-dark-card">
+            <div class="lp-icon-box lp-icon-amber"><i class="bi bi-files"></i></div>
+            <h3 class="h6 fw-bold text-white">Generic study material</h3>
+            <p class="small mb-0" style="color:#94a3b8;">One-size-fits-all notes rarely match a student's level, pace, or weak concepts.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="lp-dark-card">
+            <div class="lp-icon-box lp-icon-blue"><i class="bi bi-signpost-split"></i></div>
+            <h3 class="h6 fw-bold text-white">No structured roadmap</h3>
+            <p class="small mb-0" style="color:#94a3b8;">Without a daily plan tied to actual grades, revision feels overwhelming and unfocused.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center mt-5 lp-reveal">
+        <span class="lp-pill"><i class="bi bi-stars"></i>Meet a smarter way to learn — data-grounded, role-protected, and built for real classrooms.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: Feature Ecosystem -->
+  <section id="features" class="lp-section lp-section-surface">
+    <div class="container">
+      <div class="row justify-content-between align-items-end mb-5 lp-reveal">
+        <div class="col-lg-7">
+          <div class="lp-eyebrow">Platform Capabilities</div>
+          <h2 class="lp-section-title mb-0">Six integrated modules in one modular Django platform.</h2>
+        </div>
+        <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+          <span class="small" style="color:#94a3b8;">Every capability below is implemented and backed by real code.</span>
+        </div>
+      </div>
+
+      <div class="row g-4 lp-reveal">
+        <div class="col-md-6 col-lg-4">
+          <div class="lp-dark-card">
+            <div class="lp-icon-box lp-icon-blue"><i class="bi bi-bar-chart-line"></i></div>
+            <h3 class="h5 fw-bold text-white">Academic Intelligence</h3>
+            <p class="small" style="color:#94a3b8;">EDA insights on the UCI Student Performance dataset with distributions, correlation heatmaps, and attendance trends.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="lp-dark-card">
+            <div class="lp-icon-box lp-icon-amber"><i class="bi bi-cpu"></i></div>
+            <h3 class="h5 fw-bold text-white">Machine Learning</h3>
+            <p class="small" style="color:#94a3b8;">Scikit-learn Random Forest Regressor and Logistic Regression pipelines for score prediction and at-risk classification.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="lp-dark-card">
+            <div class="lp-icon-box lp-icon-blue"><i class="bi bi-image"></i></div>
+            <h3 class="h5 fw-bold text-white">Deep Learning</h3>
+            <p class="small" style="color:#94a3b8;">TensorFlow/Keras CNN for handwritten digit recognition (0–9) with automatic grayscale, resize, and inversion handling.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="lp-dark-card">
+            <div class="lp-icon-box lp-icon-amber"><i class="bi bi-stars"></i></div>
+            <h3 class="h5 fw-bold text-white">Intelligent Study Assistant</h3>
+            <p class="small" style="color:#94a3b8;">Study notes, structured MCQs, concept explanations, text summarization, and academic Q&amp;A tailored to your level.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="lp-dark-card">
+            <div class="lp-icon-box lp-icon-blue"><i class="bi bi-robot"></i></div>
+            <h3 class="h5 fw-bold text-white">Agentic AI Tutor</h3>
+            <p class="small" style="color:#94a3b8;">Multi-step Python tool-calling agent that inspects DB grades, predicts outcomes, saves study plans, and recommends resources.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="lp-dark-card">
+            <div class="lp-icon-box lp-icon-amber"><i class="bi bi-person-workspace"></i></div>
+            <h3 class="h5 fw-bold text-white">Teacher Intelligence</h3>
+            <p class="small" style="color:#94a3b8;">Role-protected workspace for subjects, attendance, academic records, assignments, student search, and at-risk alerts.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: Interactive Product Showcase -->
+  <section id="showcase" class="lp-section lp-section-dark">
+    <div class="container">
+      <div class="text-center mb-4 lp-reveal">
+        <div class="lp-eyebrow">Product Showcase</div>
+        <h2 class="lp-section-title">Built for both sides of the classroom.</h2>
+      </div>
+
+      <div class="d-flex flex-wrap justify-content-center gap-2 mb-4 lp-reveal" role="tablist" aria-label="Product showcase views">
+        <button class="lp-tab-btn active" type="button" data-bs-toggle="pill" data-bs-target="#sc-student">Student Dashboard</button>
+        <button class="lp-tab-btn" type="button" data-bs-toggle="pill" data-bs-target="#sc-teacher">Teacher Dashboard</button>
+        <button class="lp-tab-btn" type="button" data-bs-toggle="pill" data-bs-target="#sc-genai">AI Study Assistant</button>
+        <button class="lp-tab-btn" type="button" data-bs-toggle="pill" data-bs-target="#sc-agent">Learning Agent</button>
+        <button class="lp-tab-btn" type="button" data-bs-toggle="pill" data-bs-target="#sc-eda">Academic Analytics</button>
+      </div>
+
+      <div class="tab-content mx-auto lp-reveal" style="max-width: 920px;">
+        <div class="tab-pane fade show active" id="sc-student">
+          <div class="lp-preview-card" style="animation:none;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <strong>Student Portal · Overview</strong>
+              <span class="em-badge em-badge-info">Real SQLite Data</span>
+            </div>
+            <p class="small text-muted mb-3">Displays subject-wise grades, attendance rate, assignment &amp; quiz averages, live ML predicted G3 score, active study plans, and saved AI resources.</p>
+            <div class="row g-2 small">
+              <div class="col-md-4"><div class="lp-mini-kpi"><div class="lp-mini-kpi-label">KPI Cards</div><div class="fw-bold">Avg · Attendance · ML G3</div></div></div>
+              <div class="col-md-4"><div class="lp-mini-kpi"><div class="lp-mini-kpi-label">Visualization</div><div class="fw-bold">Chart.js Subject Bar Chart</div></div></div>
+              <div class="col-md-4"><div class="lp-mini-kpi"><div class="lp-mini-kpi-label">Recommendations</div><div class="fw-bold">Persisted Study Plans</div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="tab-pane fade" id="sc-teacher">
+          <div class="lp-preview-card" style="animation:none;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <strong>Teacher Portal · Monitoring &amp; CRUD</strong>
+              <span class="em-badge em-badge-danger">At-Risk Alerts</span>
+            </div>
+            <p class="small text-muted mb-3">Manage subjects, log attendance, update G1/G2/G3 academic records, grade assignment submissions, search students, and flag learners below 10/20 or 75% attendance.</p>
+            <div class="row g-2 small">
+              <div class="col-md-4"><div class="lp-mini-kpi"><div class="lp-mini-kpi-label">Search &amp; Filter</div><div class="fw-bold">Name or Roll Number</div></div></div>
+              <div class="col-md-4"><div class="lp-mini-kpi"><div class="lp-mini-kpi-label">Subject Chart</div><div class="fw-bold">Mean Score per Subject</div></div></div>
+              <div class="col-md-4"><div class="lp-mini-kpi"><div class="lp-mini-kpi-label">RBAC Security</div><div class="fw-bold">Server-Side 403 Checks</div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="tab-pane fade" id="sc-genai">
+          <div class="lp-preview-card" style="animation:none;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <strong>Intelligent Study Assistant</strong>
+              <span class="em-badge em-badge-warning">5 Dedicated Tools</span>
+            </div>
+            <p class="small text-muted mb-0">Separate tabs for <strong>Topic Study Notes</strong>, <strong>Structured MCQs</strong>, <strong>Concept Explainer</strong>, <strong>Text Summarizer</strong>, and <strong>Educational Q&amp;A</strong>. All AI requests run securely on the server.</p>
+          </div>
+        </div>
+        <div class="tab-pane fade" id="sc-agent">
+          <div class="lp-preview-card" style="animation:none;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <strong>Personalized AI Learning Agent</strong>
+              <span class="em-badge em-badge-success">Tool-Calling Trace</span>
+            </div>
+            <p class="small text-muted mb-0">Executes 5 scoped Python tools, renders a collapsible step-by-step execution trace, links curated official documentation, and saves a checkable <code>StudyPlan</code> directly to SQLite.</p>
+          </div>
+        </div>
+        <div class="tab-pane fade" id="sc-eda">
+          <div class="lp-preview-card" style="animation:none;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <strong>Academic Analytics · EDA &amp; Models</strong>
+              <span class="em-badge em-badge-navy">UCI Dataset</span>
+            </div>
+            <p class="small text-muted mb-0">Displays verified statistics and 8 Matplotlib/Seaborn charts computed from the untouched UCI Student Performance mathematics CSV (<code>395 rows × 33 columns</code>).</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: How It Works -->
+  <section id="how-it-works" class="lp-section lp-section-surface">
+    <div class="container">
+      <div class="text-center mb-5 lp-reveal">
+        <div class="lp-eyebrow">Workflow</div>
+        <h2 class="lp-section-title">How EduMind AI works end-to-end</h2>
+      </div>
+      <div class="row g-3 lp-reveal">
+        <div class="col-md-4 col-lg-2"><div class="lp-dark-card text-center"><div class="fw-bold text-warning mb-2">01</div><div class="small fw-semibold text-white">Role Login</div><div class="small mt-1" style="color:#94a3b8;">Students &amp; teachers sign in securely</div></div></div>
+        <div class="col-md-4 col-lg-2"><div class="lp-dark-card text-center"><div class="fw-bold text-warning mb-2">02</div><div class="small fw-semibold text-white">Data Sync</div><div class="small mt-1" style="color:#94a3b8;">Records &amp; attendance stored in SQLite</div></div></div>
+        <div class="col-md-4 col-lg-2"><div class="lp-dark-card text-center"><div class="fw-bold text-warning mb-2">03</div><div class="small fw-semibold text-white">ML Inference</div><div class="small mt-1" style="color:#94a3b8;">Predicts score &amp; risk category</div></div></div>
+        <div class="col-md-4 col-lg-2"><div class="lp-dark-card text-center"><div class="fw-bold text-warning mb-2">04</div><div class="small fw-semibold text-white">Generative AI</div><div class="small mt-1" style="color:#94a3b8;">Generates notes, MCQs &amp; summaries</div></div></div>
+        <div class="col-md-4 col-lg-2"><div class="lp-dark-card text-center"><div class="fw-bold text-warning mb-2">05</div><div class="small fw-semibold text-white">Agentic Loop</div><div class="small mt-1" style="color:#94a3b8;">Coordinates 5 real Python tools</div></div></div>
+        <div class="col-md-4 col-lg-2"><div class="lp-dark-card text-center"><div class="fw-bold text-warning mb-2">06</div><div class="small fw-semibold text-white">Study Plan</div><div class="small mt-1" style="color:#94a3b8;">Saves actionable daily tasks &amp; links</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 7: Interactive Agentic AI Showcase -->
+  <section id="agentic" class="lp-section lp-section-dark">
+    <div class="container">
+      <div class="row align-items-center g-5 lp-reveal">
+        <div class="col-lg-5">
+          <div class="lp-eyebrow">Agentic AI Architecture</div>
+          <h2 class="lp-section-title">Not a chatbot.<br>A tool-calling learning agent.</h2>
+          <p style="color:#94a3b8;">
+            Click any step to inspect how EduMind AI executes real backend tools against the authenticated student's records — with strict allowlists, bounded loops, and zero invented outputs.
+          </p>
+          <a href="{% url 'accounts:register_student' %}" class="lp-btn-amber mt-2">Try the Learning Agent <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="col-lg-7">
+          <div class="d-flex flex-column gap-2" id="lpAgentTrace">
+            <div class="lp-trace-step active" data-detail="Reads subject-wise grades, attendance rate, absences, assignments, exams, and quiz history strictly scoped to the logged-in StudentProfile.">
+              <div class="d-flex justify-content-between align-items-center">
+                <span><span class="badge bg-warning text-dark me-2">Step 1</span><code>get_student_data()</code></span>
+                <span class="small text-info">SQLite Read</span>
+              </div>
+            </div>
+            <div class="lp-trace-step" data-detail="Invokes the saved scikit-learn Random Forest Regressor and Logistic Regression pipelines to estimate final score (0–20) and risk class.">
+              <div class="d-flex justify-content-between align-items-center">
+                <span><span class="badge bg-warning text-dark me-2">Step 2</span><code>predict_performance()</code></span>
+                <span class="small text-info">ML Inference</span>
+              </div>
+            </div>
+            <div class="lp-trace-step" data-detail="Ranks weak subjects and honestly discloses whether topic-level quiz data exists before making targeted recommendations.">
+              <div class="d-flex justify-content-between align-items-center">
+                <span><span class="badge bg-warning text-dark me-2">Step 3</span><code>identify_weak_topics()</code></span>
+                <span class="small text-info">Gap Analysis</span>
+              </div>
+            </div>
+            <div class="lp-trace-step" data-detail="Creates and persists a structured 3–7 day StudyPlan and StudyPlanItem checklist tailored to weak areas and weekly study hours.">
+              <div class="d-flex justify-content-between align-items-center">
+                <span><span class="badge bg-warning text-dark me-2">Step 4</span><code>generate_study_plan()</code></span>
+                <span class="small text-success">SQLite Write</span>
+              </div>
+            </div>
+            <div class="lp-trace-step" data-detail="Matches weakest subject codes to curated official documentation (scikit-learn, Keras, TensorFlow, pandas, Seaborn, Khan Academy).">
+              <div class="d-flex justify-content-between align-items-center">
+                <span><span class="badge bg-warning text-dark me-2">Step 5</span><code>recommend_resources()</code></span>
+                <span class="small text-info">Curated Links</span>
+              </div>
+            </div>
+          </div>
+          <div class="mt-3 p-3 rounded-3 small" style="background:rgba(69,184,240,0.1); border:1px solid rgba(69,184,240,0.28); color:#e2e8f0;" id="lpTraceDetail">
+            Reads subject-wise grades, attendance rate, absences, assignments, exams, and quiz history strictly scoped to the logged-in StudentProfile.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 8: Final CTA -->
+  <section class="lp-section lp-hero-bg text-center">
+    <div class="container py-3 lp-reveal">
+      <h2 class="lp-section-title mb-3">Your next academic breakthrough starts here.</h2>
+      <p class="mx-auto mb-4" style="color:#b7c4d8; max-width:560px;">
+        Sign in as a student or teacher to explore live analytics, ML predictions, AI-powered study assistance, and personalized learning roadmaps.
+      </p>
+      <div class="d-flex flex-wrap justify-content-center gap-3">
+        <a href="{% url 'accounts:register_student' %}" class="lp-btn-amber">Start Learning Smarter <i class="bi bi-arrow-right"></i></a>
+        <a href="{% url 'accounts:register_teacher' %}" class="lp-btn-ghost">Join as Teacher</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 9: Footer -->
+  <footer class="py-4" style="background:#0b1426; border-top:1px solid rgba(255,255,255,0.08); color:#94a3b8;">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3 small">
+      <div class="d-flex align-items-center gap-2 text-white fw-semibold">
+        <span class="em-brand-mark" style="width:26px;height:26px;font-size:0.8rem;">E</span>
+        <span>EduMind AI</span>
+      </div>
+      <div class="d-flex flex-wrap gap-3">
+        <a href="#features" class="text-decoration-none" style="color:#94a3b8;">Features</a>
+        <a href="#showcase" class="text-decoration-none" style="color:#94a3b8;">Showcase</a>
+        <a href="#how-it-works" class="text-decoration-none" style="color:#94a3b8;">How It Works</a>
+        <a href="{% url 'accounts:login' %}" class="text-decoration-none" style="color:#94a3b8;">Log In</a>
+        <a href="{% url 'accounts:register_student' %}" class="text-decoration-none" style="color:#94a3b8;">Sign Up</a>
+      </div>
+      <div>&copy; {% now "Y" %} EduMind AI · SMIT Final Examination Project</div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{% static 'js/app.js' %}"></script>
+  <script>
+    document.querySelectorAll('#lpAgentTrace .lp-trace-step').forEach(step => {
+      step.addEventListener('click', () => {
+        document.querySelectorAll('#lpAgentTrace .lp-trace-step').forEach(s => s.classList.remove('active'));
+        step.classList.add('active');
+        document.getElementById('lpTraceDetail').textContent = step.dataset.detail;
+      });
+    });
+  </script>
+</body>
+</html>

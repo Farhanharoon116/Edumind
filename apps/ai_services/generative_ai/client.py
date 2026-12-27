@@ -93,10 +93,7 @@ def _call_groq(
     if not api_key:
         return {
             "ok": False,
-            "error": (
-                "GROQ_API_KEY is not configured. Copy .env.example to .env, add your Groq API key "
-                "from https://console.groq.com/keys, and restart the Django server."
-            ),
+            "error": "The AI Learning Assistant is currently unavailable. Please try again later.",
             "error_type": "MissingAPIKeyError",
         }
 
@@ -134,7 +131,7 @@ def _call_groq(
         if not content:
             return {
                 "ok": False,
-                "error": "Groq returned an empty response. Please try again.",
+                "error": "The AI Learning Assistant returned an empty response. Please try again.",
                 "error_type": "EmptyResponseError",
             }
         usage = getattr(completion, "usage", None)
@@ -142,37 +139,37 @@ def _call_groq(
             "ok": True,
             "content": content,
             "model": model,
-            "mode": f"groq:{model}",
+            "mode": "ai-assistant",
             "total_tokens": getattr(usage, "total_tokens", None),
         }
     except RateLimitError:
         return {
             "ok": False,
-            "error": "Groq rate limit reached. Please wait a few seconds and try again.",
+            "error": "The AI service is busy right now. Please wait a moment and try again.",
             "error_type": "RateLimitError",
         }
     except APITimeoutError:
         return {
             "ok": False,
-            "error": f"Groq API timed out after {timeout:.0f}s. Please retry with a shorter request.",
+            "error": "The request timed out. Please try again with a shorter prompt.",
             "error_type": "TimeoutError",
         }
     except APIConnectionError:
         return {
             "ok": False,
-            "error": "Could not connect to Groq API. Check your internet connection.",
+            "error": "Unable to reach the AI service. Please check your connection and try again.",
             "error_type": "ConnectionError",
         }
-    except APIStatusError as exc:
+    except APIStatusError:
         return {
             "ok": False,
-            "error": f"Groq API error (HTTP {exc.status_code}): {exc.message}",
+            "error": "The AI service encountered an error. Please try again later.",
             "error_type": "APIStatusError",
         }
     except Exception as exc:  # pragma: no cover
         return {
             "ok": False,
-            "error": f"Unexpected Groq error: {exc}",
+            "error": "An unexpected error occurred while processing your request.",
             "error_type": type(exc).__name__,
         }
 

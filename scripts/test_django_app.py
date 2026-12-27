@@ -60,7 +60,13 @@ def main():
     r_dl = client.post("/ai/digit-recognition/", {"digit_image": upload})
     assert r_dl.status_code == 200 and r_dl.context["result"]["predicted_digit"] == 7
 
-    r_gen = client.post("/ai/generate/", {"resource_type": "notes", "topic": "Decision Trees", "difficulty": "intermediate"})
+    from unittest.mock import patch
+
+    with patch(
+        "apps.ai_services.generative_ai.client._call_groq",
+        return_value={"ok": True, "content": "## Topic Introduction\nDecision Trees test output.", "model": "llama-3.3-70b-versatile", "mode": "groq:llama-3.3-70b-versatile"},
+    ):
+        r_gen = client.post("/ai/generate/", {"feature": "notes", "topic": "Decision Trees", "detail_level": "brief"})
     assert r_gen.status_code == 200 and AIResource.objects.filter(topic="Decision Trees").exists()
 
     before_plans = StudyPlan.objects.count()

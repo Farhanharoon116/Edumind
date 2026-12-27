@@ -1,26 +1,58 @@
-{% extends "base.html" %}
-{% block title %}Teacher Registration — EduMind AI{% endblock %}
-{% block content %}
-<div class="row justify-content-center py-3">
-  <div class="col-md-7">
-    <div class="card em-card p-4">
-      <h2 class="h4 fw-bold mb-1">Teacher Registration</h2>
-      <p class="text-muted small mb-3">Create an instructor account to manage subjects, records, and student monitoring.</p>
-      <form method="post">
-        {% csrf_token %}
-        <div class="row g-3">
-          {% for field in form %}
-            <div class="col-md-6">
-              <label class="form-label small fw-semibold">{{ field.label }}</label>
-              {{ field }}
-              {% if field.errors %}<div class="text-danger small">{{ field.errors|join:", " }}</div>{% endif %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Registration — EduMind AI</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23F5AD19'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Inter,sans-serif' font-weight='800' font-size='18' fill='%23101D35'%3EE%3C/text%3E%3C/svg%3E">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{% static 'css/design-system.css' %}" rel="stylesheet">
+  <link href="{% static 'css/landing.css' %}" rel="stylesheet">
+</head>
+<body>
+  <div class="auth-shell">
+    <div class="auth-brand-panel">
+      <a href="{% url 'home' %}" class="d-flex align-items-center gap-2 text-white text-decoration-none fw-bold fs-5">
+        <span class="em-brand-mark">E</span><span>EduMind AI</span>
+      </a>
+      <div>
+        <span class="lp-pill mb-3"><i class="bi bi-person-workspace"></i>Teacher Portal</span>
+        <h1 class="display-6 fw-bold mb-3">Monitor progress &amp; support at-risk students early.</h1>
+        <p style="color:#b7c4d8; max-width:440px;">
+          Manage subjects, academic records, attendance logs, assignments, and performance insights from one workspace.
+        </p>
+      </div>
+      <div class="small" style="color:#94a3b8;">&copy; {% now "Y" %} EduMind AI</div>
+    </div>
+    <div class="auth-form-panel">
+      <div class="w-100" style="max-width:560px;">
+        <div class="em-card p-4 p-sm-5">
+          <h2 class="h4 fw-bold mb-1">Create Teacher Account</h2>
+          <p class="small text-secondary mb-4">Register to access instructor management tools.</p>
+          <form method="post" data-loading>
+            {% csrf_token %}
+            <div class="row g-3">
+              {% for field in form %}
+                <div class="col-md-6">
+                  <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+                  {{ field }}
+                  {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors|join:", " }}</div>{% endif %}
+                </div>
+              {% endfor %}
             </div>
-          {% endfor %}
+            <button type="submit" class="btn btn-em-primary w-100 mt-4 py-2" data-loading-text="Creating account...">Create Teacher Account</button>
+          </form>
+          <div class="text-center small text-secondary mt-3">
+            Already registered? <a href="{% url 'accounts:login' %}" class="fw-semibold text-decoration-none">Log in</a>
+            · <a href="{% url 'accounts:register_student' %}" class="text-decoration-none">Register as Student</a>
+          </div>
         </div>
-        <button type="submit" class="btn btn-indigo mt-4 px-4">Create Teacher Account</button>
-        <a href="{% url 'accounts:login' %}" class="btn btn-link mt-4">Already have an account?</a>
-      </form>
+      </div>
     </div>
   </div>
-</div>
-{% endblock %}
+  <script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>
