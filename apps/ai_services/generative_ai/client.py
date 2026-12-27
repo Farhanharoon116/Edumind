@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from typing import Any
 
 from dotenv import load_dotenv
@@ -80,6 +81,14 @@ def _format_student_context(student_context: dict[str, Any] | None) -> str:
     return "\nStudent context (personalize gently without exposing metadata): " + "; ".join(parts)
 
 
+def _to_plain_text(text: str) -> str:
+    """Strip Markdown symbols so responses always read as clean plain human text."""
+    text = re.sub(r"\[([^\]]+)\]\((https?://[^)]+)\)", r"\1 (\2)", text)
+    text = re.sub(r"(?m)^\s*#{1,6}\s*", "", text)
+    text = text.replace("**", "").replace("*", "").replace("`", "")
+    return text.strip()
+
+
 def _call_groq(
     system_prompt: str,
     user_prompt: str,
@@ -134,6 +143,8 @@ def _call_groq(
                 "error": "The AI Learning Assistant returned an empty response. Please try again.",
                 "error_type": "EmptyResponseError",
             }
+        if not json_mode:
+            content = _to_plain_text(content)
         usage = getattr(completion, "usage", None)
         return {
             "ok": True,
@@ -189,8 +200,9 @@ def generate_study_notes(
 
     system = (
         "You are EduMind AI, a clear, accurate university tutor. Never fabricate citations or formulas. "
-        "Format notes cleanly with these exact headings: "
-        "## Topic Introduction, ## Important Concepts, ## Key Definitions, ## Examples, ## Key Takeaways."
+        "Write in clean plain human-readable text ONLY. Do NOT use markdown symbols such as *, **, #, ##, or backticks. "
+        "Use these exact numbered headings:\n"
+        "1. Topic Introduction\n2. Important Concepts\n3. Key Definitions\n4. Examples\n5. Key Takeaways"
     )
     user = (
         f"Subject: {subject or 'General'}\n"
@@ -198,9 +210,9 @@ def generate_study_notes(
         f"Academic Level: {academic_level}\n"
         f"Detail Level: {detail_level}"
         f"{_format_student_context(student_context)}\n\n"
-        "Generate well-structured study notes following the required headings."
+        "Generate well-structured plain-text study notes following the required numbered headings."
     )
-    max_tok = 650 if detail_level == "brief" else 1400 if detail_level == "comprehensive" else 1000
+    max_tok = 700 if detail_level == "brief" else 1600 if detail_level == "comprehensive" else 1200
     res = _call_groq(system, user, max_tokens=max_tok, temperature=0.3)
     if res["ok"]:
         res["feature"] = "notes"
@@ -255,7 +267,15 @@ def generate_mcqs(
             "error_type": "ResponseValidationError",
         }
 
-    questions_list = [q.model_dump() for q in validated.questions]
+    questions_list = [
+        {
+            "question": _to_plain_text(q.question),
+            "options": [_to_plain_text(o) for o in q.options],
+            "correct_index": q.correct_index,
+            "explanation": _to_plain_text(q.explanation),
+        }
+        for q in validated.questions
+    ]
     return {
         "ok": True,
         "feature": "mcqs",
@@ -281,8 +301,9 @@ def explain_concept(
 
     system = (
         "You are EduMind AI, a patient educator. Explain difficult ideas in plain, intuitive language. "
-        "Use these exact headings: ## Simple Explanation, ## Step-by-Step Breakdown, "
-        "## Real-World Examples, ## Short Summary."
+        "Do NOT use markdown symbols such as *, **, #, ##, or backticks. "
+        "Use these exact numbered headings:\n"
+        "1. Simple Explanation\n2. Step-by-Step Breakdown\n3. Real-World Examples\n4. Short Summary"
     )
     user = (
         f"Subject: {subject or 'General'}\n"
@@ -319,8 +340,9 @@ def summarize_content(
 
     system = (
         "You are an educational summarizer. Summarize ONLY information present in the provided text; "
-        "do not invent external facts. Use these exact headings: "
-        "## Concise Summary, ## Main Points, ## Important Definitions, ## Revision Notes."
+        "do not invent external facts. Do NOT use markdown symbols such as *, **, #, ##, or backticks. "
+        "Use these exact numbered headings:\n"
+        "1. Concise Summary\n2. Main Points\n3. Important Definitions\n4. Revision Notes"
     )
     user = (
         f"Subject: {subject or 'General'}\nAcademic Level: {academic_level}\n\n"
@@ -346,6 +368,7 @@ def answer_educational_query(
 
     system = (
         "You are EduMind AI, a rigorous educational Q&A assistant. "
+        "Write in clean plain human-readable text ONLY (no *, **, #, ##, or backticks). "
         "Explain your reasoning step by step and give a concrete example. "
         "If a question lacks sufficient information or falls outside verifiable facts, "
         "explicitly say so instead of guessing or fabricating facts."

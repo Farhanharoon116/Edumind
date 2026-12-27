@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from typing import Any
 
 from dotenv import load_dotenv
@@ -37,7 +38,7 @@ Rules:
 2. Call generate_study_plan when the student asks for a plan/roadmap/help OR is predicted at risk.
 3. Call recommend_resources for the weakest subjects.
 4. NEVER invent numbers, grades, URLs, or claim topic-level weakness if topic_level_data_available is false.
-5. Present the final answer clearly with these 7 headings:
+5. Present the final answer in clean, plain human-readable text ONLY. Do NOT use markdown symbols such as *, **, #, ##, or backticks. Use simple numbered headings:
    1. Student Performance Overview
    2. Predicted Academic Performance
    3. Weak Subjects and Topics
@@ -46,6 +47,17 @@ Rules:
    6. Recommended Learning Resources
    7. Reasoning Behind Recommendations
 """
+
+
+def _to_plain_text(text: str) -> str:
+    """Strip stray Markdown symbols so responses always read as clean plain text."""
+    # Convert [Label](https://...) -> Label (https://...)
+    text = re.sub(r"\[([^\]]+)\]\((https?://[^)]+)\)", r"\1 (\2)", text)
+    # Remove heading hashes at line starts
+    text = re.sub(r"(?m)^\s*#{1,6}\s*", "", text)
+    # Remove bold/italic asterisks and backticks
+    text = text.replace("**", "").replace("*", "").replace("`", "")
+    return text.strip()
 
 
 def _format_structured_summary(
@@ -59,59 +71,63 @@ def _format_structured_summary(
     reg = preds.get("regression", {})
     cls = preds.get("classification", {})
     lines = [
-        "## 1. Student Performance Overview",
-        f"- **Student:** {student.full_name} ({student.roll_number}) · Semester {metrics['semester']}",
-        f"- **Average Score:** {metrics['avg_score_20']}/20 across {metrics['subjects_count']} subject(s)",
+        "1. Student Performance Overview",
+        f"- Student: {student.full_name} ({student.roll_number}), Semester {metrics['semester']}",
+        f"- Average Score: {metrics['avg_score_20']}/20 across {metrics['subjects_count']} subject(s)",
     ]
     if metrics["attendance_pct"] is not None:
-        lines.append(f"- **Attendance:** {metrics['attendance_pct']}% ({metrics['absences']} absence(s))")
+        lines.append(f"- Attendance: {metrics['attendance_pct']}% ({metrics['absences']} absence(s))")
     if metrics["assignment_avg_pct"] is not None:
-        lines.append(f"- **Assignments Avg:** {metrics['assignment_avg_pct']}%")
+        lines.append(f"- Assignments Average: {metrics['assignment_avg_pct']}%")
     if metrics["quiz_avg_pct"] is not None:
-        lines.append(f"- **Quizzes Avg:** {metrics['quiz_avg_pct']}%")
+        lines.append(f"- Quizzes Average: {metrics['quiz_avg_pct']}%")
 
-    lines.append("\n## 2. Predicted Academic Performance")
+    lines.append("\n2. Predicted Academic Performance")
     if reg.get("ok"):
-        lines.append(f"- **Predicted Final Score (G3):** {reg['predicted_score']}/20 ({reg['predicted_band']}) — `{reg['model_name']}`")
+        lines.append(f"- Predicted Final Score (G3): {reg['predicted_score']}/20 ({reg['predicted_band']}) using {reg['model_name']}")
     else:
-        lines.append(f"- **Regression Prediction Unavailable:** {reg.get('error', 'Unknown error')}")
+        lines.append(f"- Regression Prediction Unavailable: {reg.get('error', 'Unknown error')}")
     if cls.get("ok"):
         lines.append(
-            f"- **Performance Category:** {cls['predicted_class']} "
-            f"(At Risk: {'Yes' if cls['is_at_risk'] else 'No'}, Low-Perf Prob: {cls['low_performance_probability']}) — `{cls['model_name']}`"
+            f"- Performance Category: {cls['predicted_class']} "
+            f"(At Risk: {'Yes' if cls['is_at_risk'] else 'No'}, Low-Performance Probability: {cls['low_performance_probability']}) using {cls['model_name']}"
         )
     else:
-        lines.append(f"- **Classification Prediction Unavailable:** {cls.get('error', 'Unknown error')}")
+        lines.append(f"- Classification Prediction Unavailable: {cls.get('error', 'Unknown error')}")
 
-    lines.append("\n## 3. Weak Subjects and Topics")
+    lines.append("\n3. Weak Subjects and Topics")
     for s in weak.get("weak_subjects", [])[:3]:
-        lines.append(f"- **{s['code']} — {s['title']}:** {s['score_20']}/20 (Grade {s['letter_grade']})")
-    lines.append(f"- *Data note:* {weak.get('data_limitation_note', '')}")
+        lines.append(f"- {s['code']} — {s['title']}: {s['score_20']}/20 (Grade {s['letter_grade']})")
+    lines.append(f"- Data note: {weak.get('data_limitation_note', '')}")
 
-    lines.append("\n## 4. Recommended Learning Priorities")
+    lines.append("\n4. Recommended Learning Priorities")
+    priorities = []
     if weak.get("weak_subjects"):
         top = weak["weak_subjects"][0]
-        lines.append(f"1. Prioritize **{top['code']} ({top['title']})** first to lift overall risk profile.")
+        priorities.append(f"Prioritize {top['code']} ({top['title']}) first to lift your overall risk profile.")
     if metrics["absences"] >= 2:
-        lines.append(f"2. Improve class attendance (currently {metrics['absences']} recorded absence(s)).")
-    lines.append("3. Use active recall + EduMind AI MCQs after each study session.")
+        priorities.append(f"Improve class attendance (currently {metrics['absences']} recorded absence(s)).")
+    priorities.append("Use active recall and EduMind AI MCQs after each study session.")
+    for idx, p in enumerate(priorities, start=1):
+        lines.append(f"{idx}. {p}")
 
-    lines.append("\n## 5. Personalized Weekly Study Plan")
+    lines.append("\n5. Personalized Weekly Study Plan")
     if plan:
-        lines.append(f"**Saved Plan:** {plan['title']} ({plan['daily_minutes']} min/day)")
+        lines.append(f"Saved Plan: {plan['title']} ({plan['daily_minutes']} min/day)")
         for item in plan["items"]:
-            lines.append(f"- **Day {item['day']}:** {item['topic']} — {item['activity']}")
+            lines.append(f"- Day {item['day']}: {item['topic']} — {item['activity']}")
     else:
         lines.append("- No new study plan was saved for this request.")
 
-    lines.append("\n## 6. Recommended Learning Resources")
+    lines.append("\n6. Recommended Learning Resources")
     for r in resources.get("resources", []):
-        lines.append(f"- [{r['title']}]({r['url']}) ({r['subject_code']} · {r['type']}) — {r['focus']}")
+        lines.append(f"- {r['title']} ({r['subject_code']}, {r['type']}) — {r['url']}")
+        lines.append(f"  Focus: {r['focus']}")
 
-    lines.append("\n## 7. Reasoning Behind Recommendations")
+    lines.append("\n7. Reasoning Behind Recommendations")
     lines.append(
-        "Recommendations were generated directly from the real database metrics, saved ML model outputs, "
-        "weak-subject ranking, and curated resource catalogue. Predictions are statistical estimates, not guarantees."
+        "Recommendations were generated directly from your academic records, saved ML model outputs, "
+        "weak-subject ranking, and curated learning resources. Predictions are statistical estimates, not guarantees."
     )
     return "\n".join(lines)
 
@@ -129,9 +145,14 @@ def _record_tool_step(session: AgentSession, trace: list[dict[str, Any]], step: 
 
 
 def _run_deterministic_workflow(
-    session: AgentSession, student: StudentProfile, prompt: str, trace: list[dict[str, Any]], reason: str
+    session: AgentSession,
+    student: StudentProfile,
+    prompt: str,
+    trace: list[dict[str, Any]],
+    reason: str,
+    focus_subject_code: str | None = None,
 ) -> dict[str, Any]:
-    """Fallback orchestrator executing all 5 real tools when Groq API is unavailable."""
+    """Fallback orchestrator executing all 5 real tools when LLM API is unavailable."""
     s1 = execute_tool("get_student_data", {}, student, prompt)
     _record_tool_step(session, trace, 1, "get_student_data", {}, s1)
 
@@ -145,19 +166,24 @@ def _run_deterministic_workflow(
     preds = s2.get("data", {})
     weak = s3.get("data", {})
     weak_codes = [x["code"] for x in weak.get("weak_subjects", [])[:2]]
+    if focus_subject_code:
+        code_upper = focus_subject_code.strip().upper()
+        target_codes = [code_upper]
+    else:
+        target_codes = weak_codes
 
     plan_data = None
     cls_risk = preds.get("classification", {}).get("is_at_risk", False)
     wants_plan = any(kw in prompt.lower() for kw in ("plan", "roadmap", "schedule", "improve", "help", "study", "analyze", "weak"))
     step_num = 4
-    if wants_plan or cls_risk:
-        plan_args = {"days": 5, "focus_subject_code": weak_codes[0] if weak_codes else None}
+    if wants_plan or cls_risk or focus_subject_code:
+        plan_args = {"days": 5, "focus_subject_code": target_codes[0] if target_codes else None}
         s4 = execute_tool("generate_study_plan", plan_args, student, prompt)
         _record_tool_step(session, trace, step_num, "generate_study_plan", plan_args, s4)
         plan_data = s4.get("data")
         step_num += 1
 
-    res_args = {"subject_codes": weak_codes}
+    res_args = {"subject_codes": target_codes}
     s5 = execute_tool("recommend_resources", res_args, student, prompt)
     _record_tool_step(session, trace, step_num, "recommend_resources", res_args, s5)
     resources_data = s5.get("data", {})
@@ -177,11 +203,18 @@ def _run_deterministic_workflow(
     }
 
 
-def run_academic_agent(student: StudentProfile, user_prompt: str) -> dict[str, Any]:
-    """Run the Personalized AI Learning Agent using Groq native tool-calling (with safe fallback)."""
+def run_academic_agent(
+    student: StudentProfile,
+    user_prompt: str,
+    focus_subject_code: str | None = None,
+) -> dict[str, Any]:
+    """Run the Personalized AI Learning Agent using native tool-calling (with safe fallback)."""
+    focus_subject_code = (focus_subject_code or "").strip().upper() or None
     prompt = (user_prompt or "").strip() or (
         "Analyze my academic performance, identify weak areas, create a 5-day study plan, and recommend resources."
     )
+    if focus_subject_code:
+        prompt = f"{prompt} (Focus course: {focus_subject_code})"
     session = AgentSession.objects.create(student=student, title=prompt[:120])
     AgentMessage.objects.create(session=session, role=AgentMessage.ROLE_USER, content=prompt)
 
@@ -196,6 +229,7 @@ def run_academic_agent(student: StudentProfile, user_prompt: str) -> dict[str, A
             prompt,
             trace,
             reason="Executed all 5 real academic tools using the structured workflow orchestrator.",
+            focus_subject_code=focus_subject_code,
         )
 
     try:
@@ -224,9 +258,9 @@ def run_academic_agent(student: StudentProfile, user_prompt: str) -> dict[str, A
             tool_calls = getattr(msg, "tool_calls", None) or []
 
             if not tool_calls:
-                final_text = (msg.content or "").strip()
+                final_text = _to_plain_text(msg.content or "")
                 if not final_text:
-                    raise ValueError("Groq returned empty final agent response.")
+                    raise ValueError("Empty final agent response.")
                 AgentMessage.objects.create(
                     session=session, role=AgentMessage.ROLE_ASSISTANT, content=final_text
                 )
@@ -290,6 +324,7 @@ def run_academic_agent(student: StudentProfile, user_prompt: str) -> dict[str, A
             prompt,
             trace,
             reason=f"Reached max iterations ({MAX_ITERATIONS}); finalized using collected tool outputs.",
+            focus_subject_code=focus_subject_code,
         )
 
     except Exception:
@@ -299,4 +334,5 @@ def run_academic_agent(student: StudentProfile, user_prompt: str) -> dict[str, A
             prompt,
             trace,
             reason="Completed analysis via the structured 5-tool workflow.",
+            focus_subject_code=focus_subject_code,
         )

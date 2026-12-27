@@ -210,10 +210,13 @@ def tool_get_student_metrics(student: StudentProfile) -> dict[str, Any]:
         round(sum(q["score_pct"] for q in quizzes) / len(quizzes), 1) if quizzes else None
     )
 
+    enrolled_count = student.enrollments.values("subject_id").distinct().count()
+
     return {
         "program": student.program,
         "semester": student.semester,
-        "subjects_count": len(records),
+        "subjects_count": enrolled_count,
+        "graded_subjects_count": len(records),
         "subject_grades": [
             {
                 "code": r.subject.code,

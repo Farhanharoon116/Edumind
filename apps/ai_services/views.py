@@ -169,16 +169,30 @@ def digit_recognition_view(request):
 def genai_content_view(request):
     subjects = Subject.objects.all()
     student = getattr(request.user, "student_profile", None)
-    recent_resources = (
-        AIResource.objects.filter(student=student)[:10]
+    resources_qs = (
+        AIResource.objects.filter(student=student)
         if student
-        else AIResource.objects.all()[:10]
+        else AIResource.objects.all()
     )
+    recent_resources = resources_qs[:20]
 
     active_tab = "notes"
     generated = None
     mcqs = None
     error = None
+
+    # Allow clicking any previously saved resource to view it in full
+    view_id = request.GET.get("resource", "").strip()
+    if request.method == "GET" and view_id.isdigit():
+        generated = resources_qs.filter(pk=int(view_id)).first()
+        if generated:
+            active_tab = generated.resource_type
+            if generated.resource_type == AIResource.TYPE_MCQS:
+                try:
+                    data = json.loads(generated.content)
+                    mcqs = data.get("questions", [])
+                except (ValueError, TypeError):
+                    mcqs = None
 
     if request.method == "POST":
         feature = request.POST.get("feature", "notes").strip()
@@ -285,29 +299,110 @@ def genai_content_view(request):
     )
 
 
+@login_required
+def delete_ai_resource_view(request, pk):
+    student = getattr(request.user, "student_profile", None)
+    qs = AIResource.objects.filter(student=student) if student else AIResource.objects.all()
+    resource = get_object_or_404(qs, pk=pk)
+    if request.method == "POST":
+        topic = resource.topic
+        resource.delete()
+        messages.info(request, f"Deleted saved resource: {topic}.")
+    return redirect("ai_services:genai_content")
+
+
 @role_required("student")
 def agent_chat_view(request):
     student = request.user.student_profile
+    enrolled_subjects = Subject.objects.filter(enrollments__student=student).distinct()
+    selected_code = (request.POST.get("focus_subject_code") or request.GET.get("subject") or "").strip().upper()
     agent_output = None
+
     if request.method == "POST":
         prompt = request.POST.get("prompt", "").strip()
-        agent_output = run_academic_agent(student, prompt)
+        # Only accept course codes the student is actually enrolled in
+        if selected_code and not enrolled_subjects.filter(code__iexact=selected_code).exists():
+            selected_code = ""
+        agent_output = run_academic_agent(
+            student, prompt, focus_subject_code=selected_code or None
+        )
         if agent_output.get("plan"):
             messages.success(request, f"Agent saved roadmap: {agent_output['plan']['title']}")
 
-    plans = StudyPlan.objects.filter(student=student).prefetch_related("items")[:5]
+    plans = StudyPlan.objects.filter(student=student).select_related("subject").prefetch_related("items")[:5]
     return render(
         request,
         "ai_services/agent_chat.html",
-        {"agent_output": agent_output, "plans": plans},
+        {
+            "agent_output": agent_output,
+            "plans": plans,
+            "enrolled_subjects": enrolled_subjects,
+            "selected_code": selected_code,
+        },
     )
 
 
 @role_required("student")
 def study_plans_view(request):
     student = request.user.student_profile
-    plans = StudyPlan.objects.filter(student=student).prefetch_related("items")
-    return render(request, "ai_services/study_plans.html", {"plans": plans})
+    enrolled_subjects = Subject.objects.filter(enrollments__student=student).distinct()
+    selected_subject_id = request.GET.get("subject", "").strip()
+
+    plans = StudyPlan.objects.filter(student=student).select_related("subject").prefetch_related("items")
+    selected_subject = None
+    if selected_subject_id.isdigit():
+        selected_subject = enrolled_subjects.filter(pk=int(selected_subject_id)).first()
+        if selected_subject:
+            plans = plans.filter(subject=selected_subject)
+
+    return render(
+        request,
+        "ai_services/study_plans.html",
+        {
+            "plans": plans,
+            "enrolled_subjects": enrolled_subjects,
+            "selected_subject": selected_subject,
+        },
+    )
+
+
+@role_required("student")
+def edit_study_plan_view(request, pk):
+    plan = get_object_or_404(StudyPlan, pk=pk, student=request.user.student_profile)
+    if request.method == "POST":
+        title = request.POST.get("title", "").strip()
+        goal = request.POST.get("goal", "").strip()
+        status = request.POST.get("status", plan.status).strip()
+        if title:
+            plan.title = title[:150]
+        if goal:
+            plan.goal = goal
+        if status in {StudyPlan.STATUS_ACTIVE, StudyPlan.STATUS_COMPLETED}:
+            plan.status = status
+        plan.save()
+
+        # Also update optional item topics/durations edited in modal
+        for item in plan.items.all():
+            new_topic = request.POST.get(f"item_topic_{item.id}", "").strip()
+            new_mins = request.POST.get(f"item_mins_{item.id}", "").strip()
+            if new_topic:
+                item.topic = new_topic[:150]
+            if new_mins.isdigit():
+                item.duration_minutes = max(10, min(int(new_mins), 240))
+            item.save(update_fields=["topic", "duration_minutes"])
+
+        messages.success(request, f"Updated study plan: {plan.title}.")
+    return redirect("ai_services:study_plans")
+
+
+@role_required("student")
+def delete_study_plan_view(request, pk):
+    plan = get_object_or_404(StudyPlan, pk=pk, student=request.user.student_profile)
+    if request.method == "POST":
+        title = plan.title
+        plan.delete()
+        messages.info(request, f"Deleted study plan: {title}.")
+    return redirect("ai_services:study_plans")
 
 
 @role_required("student")

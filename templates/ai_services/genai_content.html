@@ -10,7 +10,13 @@
       Generate tailored study notes, structured MCQs, concept explanations, summaries, and Q&amp;A answers.
     </div>
   </div>
-  <span class="em-badge em-badge-navy"><i class="bi bi-stars"></i>5 Educational Tools</span>
+  <div class="d-flex align-items-center gap-2">
+    <button type="button" class="btn btn-sm btn-em-outline" data-bs-toggle="modal" data-bs-target="#savedLibraryModal">
+      <i class="bi bi-collection me-1"></i>View Saved Library
+      <span class="em-badge em-badge-navy em-num ms-1">{{ recent_resources|length }}</span>
+    </button>
+    <span class="em-badge em-badge-navy d-none d-sm-inline-flex"><i class="bi bi-stars"></i>5 Educational Tools</span>
+  </div>
 </div>
 
 {% if error %}
@@ -143,20 +149,93 @@
         </div>
       </div>
     {% endif %}
+  </div>
+</div>
 
-    <div class="em-card p-3 p-md-4">
-      <h2 class="h6 fw-bold mb-2">Recent Saved Resources</h2>
-      <ul class="list-group list-group-flush small">
-        {% for r in recent_resources %}
-          <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
-            <span><span class="em-badge em-badge-navy me-1">{{ r.get_resource_type_display }}</span> {{ r.topic|truncatechars:50 }}</span>
-            <span class="text-secondary">{{ r.created_at|date:"M d, H:i" }}</span>
-          </li>
-        {% empty %}
-          <li class="list-group-item px-0 text-secondary border-0">No saved resources yet.</li>
-        {% endfor %}
-      </ul>
+<!-- Saved Study Library Modal (Same Page) -->
+<div class="modal fade" id="savedLibraryModal" tabindex="-1" aria-labelledby="savedLibraryModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow-lg" style="border-radius: var(--em-radius-lg);">
+      <div class="modal-header border-bottom">
+        <div>
+          <h2 class="modal-title h5 fw-bold mb-0" id="savedLibraryModalLabel">Saved Study Library</h2>
+          <div class="small text-secondary">Open any previously generated resource right here without leaving this page.</div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-3 p-md-4">
+        {% if recent_resources %}
+          <ul class="list-group list-group-flush">
+            {% for r in recent_resources %}
+              <li class="list-group-item px-0 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div class="text-truncate flex-grow-1" style="min-width: 200px;">
+                  <span class="em-badge em-badge-navy me-1">{{ r.get_resource_type_display }}</span>
+                  <span class="fw-semibold small">{{ r.topic|truncatechars:60 }}</span>
+                  <div class="small text-secondary">{{ r.created_at|date:"M d, Y · H:i" }}</div>
+                </div>
+                <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-em-outline"
+                    data-bs-toggle="modal"
+                    data-bs-target="#viewResourceModal{{ r.id }}"
+                  >
+                    <i class="bi bi-eye me-1"></i>View
+                  </button>
+                  <form method="post" action="{% url 'ai_services:delete_ai_resource' r.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-link text-danger p-1" title="Delete saved resource" aria-label="Delete saved resource">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </form>
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="em-empty-state py-4">
+            <div class="em-empty-icon"><i class="bi bi-collection"></i></div>
+            <div class="fw-semibold">Your saved library is empty</div>
+            <div class="small mt-1">Generated notes, MCQs, explanations, summaries, and Q&amp;A answers are saved automatically.</div>
+          </div>
+        {% endif %}
+      </div>
+      <div class="modal-footer border-top bg-light" style="border-bottom-left-radius: var(--em-radius-lg); border-bottom-right-radius: var(--em-radius-lg);">
+        <button type="button" class="btn btn-em-outline" data-bs-dismiss="modal">Close</button>
+      </div>
     </div>
   </div>
 </div>
+
+<!-- Individual Saved Resource Reader Modals (Same Page Popup) -->
+{% for r in recent_resources %}
+<div class="modal fade" id="viewResourceModal{{ r.id }}" tabindex="-1" aria-labelledby="viewResourceLabel{{ r.id }}" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow-lg" style="border-radius: var(--em-radius-lg);">
+      <div class="modal-header border-bottom">
+        <div>
+          <span class="em-badge em-badge-info mb-1">{{ r.get_resource_type_display }}</span>
+          <h2 class="modal-title h5 fw-bold mb-0" id="viewResourceLabel{{ r.id }}">{{ r.topic }}</h2>
+          <div class="small text-secondary">Saved {{ r.created_at|date:"M d, Y · H:i" }}</div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4">
+        <pre class="ai-output mb-0" id="savedContent{{ r.id }}">{{ r.content }}</pre>
+      </div>
+      <div class="modal-footer border-top bg-light d-flex justify-content-between" style="border-bottom-left-radius: var(--em-radius-lg); border-bottom-right-radius: var(--em-radius-lg);">
+        <button type="button" class="btn btn-sm btn-em-outline" data-bs-toggle="modal" data-bs-target="#savedLibraryModal">
+          <i class="bi bi-arrow-left me-1"></i>Back to Library
+        </button>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-sm btn-em-outline" data-copy-target="#savedContent{{ r.id }}">
+            <i class="bi bi-clipboard me-1"></i>Copy
+          </button>
+          <button type="button" class="btn btn-sm btn-em-navy" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endfor %}
 {% endblock %}
