@@ -49,6 +49,11 @@ SQLite Database  +  Saved Artifacts (ml_artifacts/*.joblib, *.keras)  +  LLM API
 ## 6. Installation & Execution
 ```bash
 
+> **Note on Installation & Python Version:**
+> This project requires **Python 3.10 – 3.12**. Using **Python 3.13+** will cause `pip install` to hang or fail while building dependencies from source (`pyproject.toml`), as TensorFlow 2.16 and NumPy 1.x do not provide pre-built wheels for newer Python versions.
+>
+> For a fast setup, ensure you are using Python 3.11 or 3.12
+
 # 1. Clone the repo in a new folder
 git clone https://github.com/Farhanharoon116/Edumind
 
