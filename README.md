@@ -52,21 +52,18 @@ SQLite Database  +  Saved Artifacts (ml_artifacts/*.joblib, *.keras)  +  LLM API
 # 1. Clone the repo in a new folder
 git clone https://github.com/Farhanharoon116/Edumind
 
-# 2. Activate the Python 3.12 virtual environment
-source .venv/bin/activate
-
-# 3. Install dependencies (if setting up fresh)
+# 2. Install dependencies (if setting up fresh)
 pip install -r requirements.txt
 
-# 4. Configure environment variables (optional for live LLM calls)
+# 3. Configure environment variables (optional for live LLM calls)
 cp .env.example .env
 # Add your GROQ_API_KEY inside .env
 
-# 5. Run database migrations & seed demo data
+# 4. Run database migrations & seed demo data
 python manage.py migrate
-python scripts/seed_demo_data.py
+python seed_demo_data.py
 
-# 6. Start the development server
+# 5. Start the development server
 python manage.py runserver
 ```
 
